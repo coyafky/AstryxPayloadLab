@@ -1,0 +1,37 @@
+build
+dist / media
+node_modules
+.DS_Store
+.env
+.next
+next-env.d.ts
+.vercel
+
+# Payload default media upload directory
+public/media/
+
+public/robots.txt
+public/sitemap*.xml
+
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Private local data and generated output
+.env*
+!.env.example
+*.env
+*.db
+*.db-*
+*.sqlite*
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+artifacts/
+docs/evidence/
+.vscode/
