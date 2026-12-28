@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import type { Payload } from 'payload'
-import { matchRows, skuLine, type WheelSku } from '@/utilities/wheelSku'
-import { lineKey } from '@/components/basket/model'
-import { resolveItems } from '@/app/api/rfq/resolveItems'
+import { matchRows, skuLine, type WheelSku } from '@/domain/procurement/wheelSku'
+import { lineKey } from '@/domain/procurement/basket'
+import { resolveItems } from '@/server/procurement/resolveItems'
 
 const grey: WheelSku = {
   code: 'A',

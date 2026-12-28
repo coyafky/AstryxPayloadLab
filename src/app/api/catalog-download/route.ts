@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { locales } from '@/utilities/locales'
-import { campaignText, safePath } from '@/components/journey/model'
+import { campaignText, safePath } from '@/domain/journey'
 import { copy } from '@/components/buyer/model'
 import { renderCatalog } from './render'
 

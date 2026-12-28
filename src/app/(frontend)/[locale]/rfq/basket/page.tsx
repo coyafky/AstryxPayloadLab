@@ -1,7 +1,7 @@
 import { SiteShell } from '@/components/nav/SiteShell'
 import { normalizeLocale } from '@/utilities/locales'
-import { basketCopy } from '@/components/basket/copy'
-import { BasketView } from './BasketView'
+import { basketCopy } from '@/domain/procurement/basketCopy'
+import { BasketView } from '@/components/basket/BasketView'
 
 type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props) {

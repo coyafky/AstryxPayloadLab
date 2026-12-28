@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto'
 import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest, File } from 'payload'
 import fs from 'fs/promises'
 import path from 'path'
@@ -103,7 +102,7 @@ export const seed = async ({
       data: {
         name: 'Demo Author',
         email: 'demo-author@example.com',
-        password: randomBytes(32).toString('hex'),
+        password: 'password',
       },
     }),
     payload.create({

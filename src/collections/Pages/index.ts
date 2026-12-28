@@ -1,3 +1,5 @@
+import { readingBlocks } from '../../blocks/Reading/config'
+import { interactionBlocks } from '../../blocks/Interaction/config'
 import { trustBlocks } from '../../blocks/Trust/config'
 import { adminLabel, collectionLabels } from '@/utilities/adminLabels'
 import type { CollectionConfig } from 'payload'
@@ -77,6 +79,8 @@ export const Pages: CollectionConfig<'pages'> = {
       },
       options: [
         { label: '默认 · 居中排版', value: 'default' },
+        { label: '阅读实验室 · 章节与进度', value: 'readingLab' },
+        { label: '交互实验室 · 章节与选型', value: 'interactionLab' },
         { label: '轮毂制造 · 工艺图解', value: 'wheelManufacturing' },
         { label: '轮胎产品 · 图文导购', value: 'tireProducts' },
         { label: '轮胎制造 · 分步流程', value: 'tireManufacturing' },
@@ -95,7 +99,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, ...trustBlocks],
+              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, ...trustBlocks, ...interactionBlocks, ...readingBlocks],
               required: true,
               admin: {
                 initCollapsed: true,

@@ -1,4 +1,5 @@
 'use client'
+import { useSmartHeader } from '../mobile/useSmartHeader'
 
 import { Button } from '@astryxdesign/core/Button'
 import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu'
@@ -26,7 +27,6 @@ const localeShort: Record<Locale, string> = {
   ar: 'العربية',
 }
 
-
 type SiteTopNavProps = {
   locale: Locale
   data: Navigation
@@ -35,7 +35,7 @@ type SiteTopNavProps = {
 }
 
 export function SiteTopNav({ locale, pagePath, data }: SiteTopNavProps) {
-
+  useSmartHeader(pagePath)
   const path = pagePath.startsWith('/') ? pagePath : `/${pagePath}`
 
   return (
@@ -70,13 +70,15 @@ export function SiteTopNav({ locale, pagePath, data }: SiteTopNavProps) {
                   ))}
                 </>
               }
-              featured={group.featured &&
-                <TopNavMegaMenuFeaturedCard
-                  title={group.featured.title}
-                  description={group.featured.description}
-                  linkLabel={group.featured.linkLabel}
-                  linkHref={group.featured.linkHref}
-                />
+              featured={
+                group.featured && (
+                  <TopNavMegaMenuFeaturedCard
+                    title={group.featured.title}
+                    description={group.featured.description}
+                    linkLabel={group.featured.linkLabel}
+                    linkHref={group.featured.linkHref}
+                  />
+                )
               }
             />
           ))}

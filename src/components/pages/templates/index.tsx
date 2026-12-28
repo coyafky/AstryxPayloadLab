@@ -1,3 +1,5 @@
+import { ReadingLab } from './ReadingLab'
+import { InteractionLab } from './InteractionLab'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import type { TemplateProps } from './types'
@@ -17,11 +19,13 @@ function DefaultTemplate({ page, locale }: TemplateProps) {
 
 const templates = {
   default: DefaultTemplate,
+  interactionLab: InteractionLab,
+  readingLab: ReadingLab,
   wheelManufacturing: WheelManufacturing,
   tireProducts: TireProducts,
   tireManufacturing: TireManufacturing,
   customAluminum: CustomAluminum,
-} satisfies Record<NonNullable<TemplateProps['page']['template']>, typeof DefaultTemplate>
+} satisfies Record<NonNullable<TemplateProps['page']['template']>, React.ComponentType<TemplateProps>>
 
 export function PageTemplate({ page, locale }: TemplateProps) {
   const Template = templates[page.template ?? 'default'] ?? DefaultTemplate

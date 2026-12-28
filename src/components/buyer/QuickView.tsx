@@ -1,13 +1,13 @@
 'use client'
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Button } from '@astryxdesign/core/Button'
 import { VStack } from '@astryxdesign/core/Layout'
 import { SkuPicker } from '@/components/catalog/SkuPicker'
-import type { CatalogProduct } from '@/components/catalog/types'
+import type { CatalogProduct } from '@/domain/procurement/catalog'
 import { catalogCopy } from '@/components/catalog/catalogCopy'
 import { AddToBasket } from '@/components/basket/Basket'
-import { skuLine, skuSummary, type WheelSku } from '@/utilities/wheelSku'
+import { skuLine, skuSummary, type WheelSku } from '@/domain/procurement/wheelSku'
 import { formatPriceRange } from '@/utilities/productFormat'
 import { dirOf, type Locale } from '@/utilities/locales'
 import { useBuyerTools } from './Settings'
@@ -18,19 +18,32 @@ export function QuickView({
   product: p,
   locale,
   sku,
+  resultId,
+  open,
+  setOpen,
   onSelect,
 }: {
   product: CatalogProduct
   locale: Locale
+  open: boolean
+  setOpen: (v: boolean) => void
+  resultId?: string
   sku?: WheelSku
   onSelect: (code: string) => void
 }) {
-  const [open, setOpen] = useState(false)
   const tools = useBuyerTools()
+  useEffect(() => {
+    if (open && tools.quick !== false && tools.recent !== false) remember(p.id)
+  }, [open, p.id, tools.quick, tools.recent])
   if (tools.quick === false) return null
   const c = catalogCopy[locale]
   const href =
-    '/' + locale + '/products/' + p.slug + (sku ? '?sku=' + encodeURIComponent(sku.code) : '')
+    '/' +
+    locale +
+    '/products/' +
+    p.slug +
+    (sku ? '?sku=' + encodeURIComponent(sku.code) : '') +
+    (resultId ? (sku ? '&' : '?') + 'from=' + resultId : '')
   return (
     <>
       <Button
@@ -39,7 +52,6 @@ export function QuickView({
         data-testid={'quick-' + p.id}
         label={tools.quickLabel || copy[locale].quick}
         onClick={() => {
-          if (tools.recent !== false) remember(p.id)
           setOpen(true)
         }}
       />
@@ -83,7 +95,7 @@ export function QuickView({
                   ))
                 )}
                 <Button label={c.viewDetails} href={href} />
-                <AddToBasket
+                <AddToBasket onAdded={()=>setOpen(false)}
                   item={{
                     locale,
                     productId: p.id,

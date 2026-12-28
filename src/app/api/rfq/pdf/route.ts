@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { normalizeLocale } from '@/utilities/locales'
-import { resolveItems } from '../resolveItems'
+import { resolveItems } from '@/server/procurement/resolveItems'
 import { pdfBusy, renderInquiryPdf } from '../renderInquiryPdf'
 
 export const runtime = 'nodejs'

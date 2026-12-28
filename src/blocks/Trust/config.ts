@@ -91,7 +91,10 @@ export const trustBlocks: Block[] = [
   block(
     'manufacturingProcess',
     ['生产流程时间轴', 'Manufacturing process', 'กระบวนการผลิต', 'مراحل الإنتاج'],
-    [text('detail', '工序内容', true, true)],
+    [
+      text('detail', '工序内容', true, true),
+      file('工序图（全部步骤配图后启用滚动展示）', 'image', false),
+    ],
     '工序',
   ),
   block(

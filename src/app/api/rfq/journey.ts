@@ -7,7 +7,7 @@ import {
   limit,
   safePath,
   type Journey,
-} from '@/components/journey/model'
+} from '@/domain/journey'
 
 const at = z.number().int().positive()
 const path = z.string().max(250).transform(safePath).refine(Boolean)

@@ -1,28 +1,11 @@
 # Astryx × Next.js × Payload｜从轮毂选型到海外询盘
 
-## 在另一台电脑上运行公开版
-
-[直接下载 ZIP](https://github.com/coyafky/AstryxPayloadLab/archive/refs/heads/main.zip) 后解压，在含有 `package.json` 的目录打开终端。也可使用 `git clone https://github.com/coyafky/AstryxPayloadLab.git`。建议使用符合下文 engines 要求的 Node.js 和 npm。
-
-```bash
-npm ci
-node scripts/init-local.mjs
-npm run dev
-```
-
-首次运行时打开 [Payload 管理后台](http://localhost:3000/admin)，创建你自己的管理员。初始化脚本仅在首次使用时执行，会生成随机本地密钥并默认关闭外发邮件。以后只需运行 `npm run dev`。
-
-**公开版从空白 SQLite 开始。** 本仓库包含源码、学习手册、测试与模板静态资源。原实验数据库、上传文件、客户资料、私有配置、截图和生成产物未打包。下文的页面编号、产品数据、示例活动和验收结果是原始实验记录。下载后可先打开 [Astryx 组件实验页](http://localhost:3000/zh/astryx-lab)，再按第 7 章用自己的媒体创建页面。历史 seed 和验证脚本有各自的数据前提，不要批量运行。需要登录的维护脚本请自行在本地设置 `PAYLOAD_EMAIL` 和 `PAYLOAD_PASSWORD`。
-
----
-
-
 > AstryxPayloadLab 实验手册 · 2026-12-27 · 中文主文档  
 > 适合正在学习 Payload 的开发者、维护多语言内容的编辑，以及想理解询盘来源的业务人员。
 
 一位泰国经销商想采购 19 英寸、PCD 5×114.3、哑光黑的轮毂。他从 Google 广告进入产品中心，找到 FW-19，查看检测资料，把选中的规格发给同事，最后向销售提出询价。这个流程里有一个容易忽略的问题：**产品页面上能看到的三个属性，可能没有同时出现在任何一条可供货的 SKU 上。**
 
-原始本地实验使用了这样一组数据，第 10 章列出了全部示例行。用它可以验证从后台录入到前台筛选、询价篮、PDF、邮件和销售跟进的整条路径。另一个贯穿全篇的例子是信任中心。一名编辑如何在后台放入证书、工厂图库、视频和下载资料，并在四种语言中维护它们？
+本仓库恰好有这样一组数据。用它可以验证从后台录入到前台筛选、询价篮、PDF、邮件和销售跟进的整条路径。另一个贯穿全篇的例子是信任中心。一名编辑如何在后台放入证书、工厂图库、视频和下载资料，并在四种语言中维护它们？
 
 这是学习用的本地实验园。MyMind 铝合金轮毂是需求背景，站内仍沿用 Meridian 演示品牌。产品、证书图、客户案例和交期示例不构成真实供应承诺。项目没有在线付款、库存锁定或订单履约。原始模板说明保存在 [README.payload-template.md](README.payload-template.md)。
 
@@ -70,7 +53,7 @@ npm run dev
 
 ### 实验快照
 
-整理文档时，本机有 12 条 Pages、10 个产品、2 个产品品类模板、8 条页面元数据和 20 条 Media。FW-19 与 FF-18 共 6 条 SKU，其中 5 条可供货。首页是文档 2，信任中心是文档 12，两个轮毂示例是产品 9 和 10。ID 只适用于当前数据库。换库后先按 slug 或型号查找，尤其不要照搬对比链接中的数字。
+整理文档时，本机有 14 条 Pages、10 个产品、2 个产品品类模板、8 条页面元数据和 31 条 Media。FW-19 与 FF-18 共 6 条 SKU，其中 5 条可供货。首页是文档 2，信任中心是文档 12，两个轮毂示例是产品 9 和 10。ID 只适用于当前数据库。换库后先按 slug 或型号查找，尤其不要照搬对比链接中的数字。
 
 <a id="setup"></a>
 
@@ -368,7 +351,7 @@ npx astryx doctor --built .
 ### 7.2 在后台重新制作一个页面
 
 1. 进入 Pages，新建一个不同 slug 的草稿，例如 `dealer-guide-lab`。保留现有 trust-center 作为对照。
-2. 选择默认模板，填写标题，在首屏选择低强调样式。进入「页面内容 → 添加 Layout」。菜单应出现五个基础区块与十个信任区块。
+2. 选择默认模板，填写标题，在首屏选择低强调样式。进入「页面内容 → 添加 Layout」。菜单应出现五个基础区块、十个信任区块、三个图片交互区块和两个阅读区块。
 3. 添加「认证证书展示墙」。在引言写清资料性质。添加条目，输入持证主体和编号，从 Media 选中示例图片，再通过关系字段选择 FW-19。
 4. 添加「生产流程时间轴」，建立三条工序后拖动其中一条。预览顺序编号是否随之变化。再拖动整个时间轴，观察外层 layout 顺序与内部 items 顺序互不干扰。
 5. 添加「常见问题手风琴」，填写两条答案。添加「文件下载中心」，选用一份获准公开的资料。
@@ -490,7 +473,7 @@ curl --noproxy '*' -fsS \
 
 对 FW-19 应用「19 英寸 + 5×114.3 + 哑光黑」三个条件。第一行缺少哑光黑，第二行孔距不同，第三行直径不同，第四行完全匹配但不可供货。**正确结果是零条。** 如果先分别收集直径、PCD 和颜色再判断，用户就会看到无法成交的组合。
 
-[wheelSku.ts](src/utilities/wheelSku.ts) 中的 `matchRows` 对每一条 SKU 单独合并品类属性并求匹配。下面的伪代码只演示组合规则。
+[wheelSku.ts](src/domain/procurement/wheelSku.ts) 中的 `matchRows` 对每一条 SKU 单独合并品类属性并求匹配。下面的伪代码只演示组合规则。
 
 ```ts
 const matching = product.skus.filter(row =>
@@ -522,15 +505,35 @@ const matching = product.skus.filter(row =>
 
 ### 产品列表 PLP
 
-[产品列表路由](src/app/%28frontend%29/%5Blocale%5D/products/page.tsx) 读取品类和产品，构造可用分面与商品摘要。[ProductCatalog](src/components/catalog/ProductCatalog.tsx) 管理分类、关键字、筛选、排序、选择 SKU、快速预览和对比托盘。无可用 SKU 的已配置产品会被排除。
+[产品列表路由](src/app/%28frontend%29/%5Blocale%5D/products/page.tsx) 读取品类和产品，构造可用分面与商品摘要。[ProductCatalog](src/components/catalog/ProductCatalog.tsx) 编排分类、关键字、筛选、排序、SKU 选择、快速预览和对比托盘；查询与分面计数在 [catalogQuery](src/domain/procurement/catalogQuery.ts)，卡片、筛选面板、对比托盘分别在 `CatalogCard`、`FiltersPanel`、`CompareTray`。无可用 SKU 的已配置产品会被排除。
 
 这里采用适合小样本的实现，当前列表读取上限为 50 个品类和 200 个产品，产品搜索也有 200 个候选的上限。将来扩展到上万 SKU，需要按数据库查询、索引、分页和聚合重新设计，不能只把上限不断调大。
+
+#### 在产品中心体验浏览与选型
+
+从 [中文产品中心](http://localhost:3000/zh/products) 开始。工具栏依托现有 Products、Product Categories 和采购组件开关，四语共用，没有增加集合。
+
+1. 在面包屑下拉框切换锻造与旋压。搜索 `FW-19`，用吸顶工具栏中的「筛选」打开 Astryx Drawer，勾选 19 英寸，查看命中高亮和当前数量。点击某个条件的 × 单独移除。不同字段仍须由同一条可供货 SKU 同时满足。
+2. 切换网格和列表。桌面网格支持每行 1 至 4 款，平板最多 3 款，手机最多 2 款。每次手动加载 4 款，也可以打开自动加载，滚到结果末尾触发下一批。它只控制浏览器分批展示，服务端仍一次查询最多 200 款。
+3. 悬停主图可看第二张图库图片和当前核心规格。没有其他图片时保留主图。手机长按约半秒打开快速预览，移动手指滚动会取消计时。键盘和鼠标也可以直接操作快速预览按钮。
+4. 添加至多 4 款产品，底部固定栏支持按型号移除。允许记录后，预览或访问详情的商品会进入本标签页的最近浏览抽屉，可清空。拒绝后不会记录最近浏览。
+5. 打开详情后点「返回筛选结果」。列表用当前标签页的 sessionStorage 暂存每种语言最后一次离开时的筛选、排序、视图、已加载数量、SKU 选择、对比和滚动位置。记录只用于恢复界面，链接本身不携带筛选快照。新标签页或禁用存储时可能回到默认列表。
 
 ### 商品详情 PDP
 
 [详情页](src/app/%28frontend%29/%5Blocale%5D/products/%5Bslug%5D/page.tsx) 负责解析商品和关联数据。[ProductGallery](src/components/product/ProductGallery.tsx) 负责主图、缩略图和放大查看。[ProductPurchasePanel](src/components/product/ProductPurchasePanel.tsx) 管理 SKU、数量、选项、询价、加入询价篮和目录入口。
 
 练习时看三个位置是否一致。切换 SKU 后，规格摘要应变化。继续调整数量，原询价按钮和粘性询价栏应指向相同的选择。加入询价篮后，明细还应保留完整规格。产品图片只是演示素材时，不能依赖图片颜色推断实际 SKU。
+
+### 批量选择规格
+
+打开 [FW-19 批量矩阵](http://localhost:3000/zh/products/fw-19-forged-wheel#sku-matrix)。详情页有至少两条可供应 SKU 时显示矩阵。行由直径、宽度、PCD 和 ET 共同确定，列由表面工艺确定。同一格若有多个编码，各自保留输入框。横线表示当前没有可供组合。原单品面板与批量输入相互独立。
+
+1. 在三条可用规格分别填入 8、12 和 4，确认本次选中 3 条、共 24 件。空白或 0 会跳过，每条非零数量独立满足该产品 MOQ。
+2. 任一格低于起订量、非整数或合并后超出篮子限制，整批都不会写入。修正后一次加入，同产品同 SKU 累加，其他行保留。
+3. 进入询价篮导出 PDF，核对三个编码、规格和数量。只有提交表单才创建正式 RFQ。
+
+实现见 [SkuMatrix](src/components/product/SkuMatrix.tsx)、[行列与合并规则](src/domain/procurement/skuMatrix.ts) 和 [测试](tests/int/sku-matrix.int.spec.ts)。沿用 Payload 产品的 skus 和 moq，无需单独维护第二张规格表。
 
 ### 对比页
 
@@ -543,7 +546,7 @@ const matching = product.skus.filter(row =>
 
 ### 12.1 一行明细的身份
 
-采购商买同一型号的两种颜色时，销售需要两行；同一规格分两次加入时，通常只需一行并合并数量。[篮子模型](src/components/basket/model.ts) 使用 `lineKey` 解决这个问题。
+采购商买同一型号的两种颜色时，销售需要两行；同一规格分两次加入时，通常只需一行并合并数量。[篮子模型](src/domain/procurement/basket.ts) 使用 `lineKey` 解决这个问题。
 
 - 有 SKU 时使用产品 ID 和 SKU 编码组合识别。相同编码再次加入会累加数量。
 - 无 SKU 时使用产品 ID 和排序后的选项键值组合识别。排序避免仅仅因为选项录入顺序不同而产生重复行。
@@ -578,7 +581,7 @@ const matching = product.skus.filter(row =>
 
 浏览器中的篮子可能放了几天。期间产品可能下架、MOQ 变化或某条 SKU 暂停供应。更重要的是，浏览器发来的表单可以被修改。不能直接拿客户端名称、价格和规格生成正式记录。
 
-[resolveItems](src/app/api/rfq/resolveItems.ts) 被询价篮 PDF 和提交接口共用。它按以下顺序处理：
+[resolveItems](src/server/procurement/resolveItems.ts) 被询价篮 PDF 和提交接口共用。它按以下顺序处理：
 
 1. 校验行结构与数量范围，拒绝重复行。
 2. 按明细使用的语言分组，批量读取公开产品。
@@ -586,7 +589,7 @@ const matching = product.skus.filter(row =>
 4. 对普通商品，若带有变体选项，核对对应的选项组及可选值。
 5. 从服务器读到的商品信息生成型号、名称、规格和数量快照。
 
-单品入口也有两种情形。[RfqForm](src/app/%28frontend%29/%5Blocale%5D/rfq/RfqForm.tsx) 对有 SKU 的产品构造只有一行的 `items`。无 SKU 的普通单品可以使用 `productId` 和 `quantity`。服务端不接受同时传入两种明细，也拒绝用裸 productId 跳过已配置的 SKU。旧版单品分支的数量校验跟篮子路径不同，后续可以统一。
+单品入口也有两种情形。[RfqForm](src/components/rfq/RfqForm.tsx) 对有 SKU 的产品构造只有一行的 `items`。无 SKU 的普通单品可以使用 `productId` 和 `quantity`。服务端不接受同时传入两种明细，也拒绝用裸 productId 跳过已配置的 SKU。旧版单品分支的数量校验跟篮子路径不同，后续可以统一。
 
 <a id="pdf"></a>
 
@@ -645,7 +648,7 @@ const matching = product.skus.filter(row =>
 
 ### 14.3 Resend 与 DNS 的实验过程
 
-本次实验曾使用 Spaceship 管理实验域名，在 Resend 中完成发信域验证，并通过自有测试邮箱确认收信。下面记录配置逻辑，不公布实际密钥、私人收件地址或 DNS 记录值，也不据此推断当前外部服务状态。
+本次实验曾使用 Spaceship 管理域名 `coyafkyonline.site`，在 Resend 中完成发信域验证，并通过自有测试邮箱确认收信。下面记录配置逻辑，不公布实际密钥、私人收件地址或 DNS 记录值，也不据此推断当前外部服务状态。
 
 1. 在 Resend 中添加要使用的域名或发信子域，查看该域专属的 DNS 验证要求。
 2. 在实际托管 DNS 的控制台添加面板给出的名称、类型、值及优先级。区分根域和子域，核对 DKIM、SPF 或退信相关记录，不覆盖已有业务收信配置。
@@ -870,13 +873,133 @@ export const PackingGuide: Block = {
 | 后台新字段、区块或权限 | [Payload 配置](src/payload.config.ts) | [Pages](src/collections/Pages/index.ts) 或对应集合 |
 | 页面块有数据但不显示 | [RenderBlocks](src/blocks/RenderBlocks.tsx) | [模板注册表](src/components/pages/templates/index.tsx) |
 | 采购组件按钮与开关 | [BuyerTools](src/globals/BuyerTools.ts) | [buyer 组件](src/components/buyer/) |
-| 组合筛选与 SKU 传值 | [wheelSku](src/utilities/wheelSku.ts) | [ProductCatalog](src/components/catalog/ProductCatalog.tsx) |
-| 旧篮子为什么不能提交 | [篮子模型](src/components/basket/model.ts) | [服务端复核](src/app/api/rfq/resolveItems.ts) |
+| 组合筛选与 SKU 传值 | [wheelSku](src/domain/procurement/wheelSku.ts) | [catalogQuery](src/domain/procurement/catalogQuery.ts) / [ProductCatalog](src/components/catalog/ProductCatalog.tsx) |
+| 旧篮子为什么不能提交 | [篮子模型](src/domain/procurement/basket.ts) | [服务端复核](src/server/procurement/resolveItems.ts) |
 | 客户收不到附件 | [客户回执](src/app/api/rfq/customerReceipt.ts) | [PDF 渲染](src/app/api/rfq/renderInquiryPdf.ts) |
-| 来源与提交内容对不上 | [浏览器旅程](src/components/journey/model.ts) | [服务端归因](src/app/api/rfq/journey.ts) |
+| 来源与提交内容对不上 | [浏览器旅程](src/domain/journey.ts) | [服务端归因](src/app/api/rfq/journey.ts) |
 | 新字段未出现在翻译中心 | [来源标签](src/components/admin/translations/labels.ts) | [字段映射](src/components/admin/translations/data.ts) |
 | 修改 SEO 后公开标题没变 | [普通文档元数据](src/utilities/generateMeta.ts) | [代码路由元数据](src/utilities/pageMeta.ts) |
 
+
+### 20.3 轮毂交互实验室
+
+从 [中文演示页](http://localhost:3000/zh/interaction-lab) 开始。另有 [英文](http://localhost:3000/en/interaction-lab)、[泰语](http://localhost:3000/th/interaction-lab) 和 [阿拉伯语](http://localhost:3000/ar/interaction-lab)。本机在 [Pages 文档 13](http://localhost:3000/admin/collections/pages/13?locale=zh) 编辑，换库后按 slug `interaction-lab` 查找。轮毂图是为演示制作的示意图。
+
+| 操作 | 可以观察到什么 | 从哪里改 |
+|---|---|---|
+| 点击中心孔、轮辐或轮缘编号 | 对应的部位说明同步切换 | 图片热点标注。坐标从原图左上角起算，X 向右、Y 向下，单位为百分比 |
+| 拖动银灰与古铜分界线，或聚焦后按方向键 | 同一角度下对比两种表面 | 前后对比滑块。选构图和比例相同的两张图，填写左右标签和初始百分比 |
+| 滚动阅读三道工序 | 桌面固定插图并按步骤换图，手机按顺序展示图文 | 生产流程时间轴。每一步都配图才启用，缺图时沿用时间轴 |
+| 点击章节名，再手动滚动 | 锚点跳转，当前章节跟随滚动 | 章节由页面区块顺序和标题生成，末尾追加产品选型 |
+| 在产品选型中切换网格、列表、规格表 | 网格和列表保留选中的 SKU，规格表按可供货 SKU 逐行展开 | 模板最多读取 12 个公开且有可供货 SKU 的产品，沿用 Products 数据 |
+| 连续两次添加同一 SKU，再点撤销 | 第二次添加的数量被撤回，第一次保留 | 提示持续约 8 秒，询价篮有其他变动后旧撤销失效。测试后请移除测试行 |
+
+前两项可单独加入普通 Pages。后三项由「交互实验室 · 章节与选型」模板提供。相关实现见 [区块字段](src/blocks/Interaction/config.ts)、[图文展示](src/blocks/Interaction/Visuals.tsx)、[服务端模板](src/components/pages/templates/InteractionLab.tsx) 和 [客户端交互](src/blocks/Interaction/LabControls.tsx)。
+
+在另一份本地实验库中，先让 Payload 同步字段并准备含可供货 SKU 的产品，再执行一次 `NODE_ENV=production node --env-file=.env --import tsx scripts/seed-interaction-lab.mjs`。脚本写入三张示意图和一篇四语页面，已有相同 slug 时停止。
+
+### 20.4 轮毂展示台的七种交互
+
+在 [演示页](http://localhost:3000/zh/interaction-lab) 的第一章操作。后台进入 Pages → 轮毂交互实验室 → 页面内容 → 轮毂展示台。普通 Pages 也可以直接添加同一个 `wheelStudio` 区块。无需新建集合或修改产品详情页。展开后可编辑图片、行列数、标注和四语文案。
+
+| 展示模式 | 如何体验 | 如何替换素材 |
+|---|---|---|
+| 360° 旋转 | 左右拖动、滑动或用方向键连续绕看，复位回到起始角度 | 等角度拍摄同一产品，每帧同尺寸，从左到右逐行合成一张拼图。示例 8 列 × 9 行，共 72 帧，每帧 5° |
+| 配色与图库 | 点色块切换整张图，缩略图和视频在同一栏。全屏后可左右滑动、按方向键切换、用加减键缩放，放大后拖动平移，Esc 关闭 | 每种配色独立上传图片，色值只画色块。另可追加照片、细节和视频。演示配色不改变 SKU 或询价篮 |
+| 零件拆解 | 拖动、点击拆开或组装，观察中心盖与五颗螺栓 | 6 列 × 4 行的独立拆解序列，首尾各有停止位置 |
+| 尺寸标注 | 在轮辋直径、PCD、中心盖直径间切换 | 在底图上填写两端的百分比坐标和参数值。换图后需复核标注，程序不会根据像素推算实物尺寸 |
+| 滚动特写 | 选中后向下滚动，依次查看正面、分叉轮辐、轮缘与背面 | 每段指定旋转进度、焦点和倍率。复用旋转拼图，开启系统减少动态效果时按段切换 |
+
+演示素材是本地程序生成的三维渲染，所有尺寸为示例。旋转和拆解采用预渲染序列，浏览器只绘制当前帧。替换时请使用相同构图和统一光照，压缩拼图并控制解码内存。视频独立播放，不参与滚动。
+
+如需在另一份已经完成 20.3 的本地库复现，先同步 Payload 字段，确认交互实验室已发布且无未发布修改，安装 FFmpeg，再从项目根目录运行以下命令。第二条脚本向媒体库写入八份文件并更新四语页面，检测到已有展示台会停止。
+
+```sh
+node scripts/wheel-studio/render.mjs /tmp/wheel-studio
+NODE_ENV=production node --env-file=.env --import tsx scripts/wheel-studio/seed.mjs /tmp/wheel-studio
+```
+
+实现见 [区块配置](src/blocks/Interaction/config.ts)、[展示台](src/blocks/Interaction/WheelStudio.tsx)、[混合图库](src/blocks/Interaction/StudioGallery.tsx) 和 [帧计算测试](tests/int/studio.int.spec.ts)。
+
+### 20.5 阅读实验室与十二种交互
+
+打开 [轮毂采购阅读指南](http://localhost:3000/zh/reading-lab)，或切换到 [英语](http://localhost:3000/en/reading-lab)、[泰语](http://localhost:3000/th/reading-lab)、[阿拉伯语](http://localhost:3000/ar/reading-lab)。本机编辑入口是 [Pages 文档 14](http://localhost:3000/admin/collections/pages/14?locale=zh)。新建页面时可以选择「阅读实验室 · 章节与进度」模板，它为每个区块生成章节链接，阅读进度以正文为准。增删条目或展开次要内容后，进度会按实际高度重新计算。
+
+| 在指南里操作 | 对应字段与行为 |
+|---|---|
+| 结构速览、工序滚动 | 交互图文选择「图片拼贴」。下一章沿用生产流程时间轴，所有步骤有图时桌面固定图片，手机分步显示 |
+| 阶段检验、成形工艺 | 交互图文选择「交互式时间轴」或「标签切换」。按条目顺序生成阶段按钮或 Astryx 标签 |
+| 看样角度、表面配色 | 用「横向滚动」触摸滑动或点击前后按钮，用「图片手风琴」展开色样与核对要点 |
+| 演示素材统计 | 在数据展示中填写数值、指标名和公开来源。演示页写入时读取展示台拼图行列数及配色条数，结果为 72、24、3。后续变更素材需要重新核对，不代表生产能力 |
+| 采购交接、技术说明 | 用「堆叠卡片」依次呈现采购步骤。「展开技术说明」支持同时打开多项说明 |
+| 按场景继续 | 用「场景式导航」添加图片与站内路径。填写 `/products?category=forged-wheels`，前台自动补当前语言 |
+
+普通 Pages 也能单独插入「交互图文」和「数据展示」。展示方式和图片在语言间共享，标题、正文、单位及来源可按语言编辑。切换排版会沿用原条目，图片类布局要求配图，场景导航还需补全目标路径。
+
+在其他实验库中，先完成 20.3 与 20.4，确认 Payload 已同步新字段，再运行 `NODE_ENV=production node --env-file=.env --import tsx scripts/seed-reading-lab.mjs`。脚本创建一篇四语页面，已有同名 slug 时退出。多个条目可以共享一个 Media ID，每个数组行仍须有独立 ID，语言切换时使用同一行 ID。
+
+实现见 [区块配置](src/blocks/Reading/config.ts)、[交互图文](src/blocks/Reading/Story.tsx)、[章节进度](src/blocks/Reading/ReadingNav.tsx) 和 [阅读模板](src/components/pages/templates/ReadingLab.tsx)。
+
+### 20.6 从选型到询价的操作反馈
+
+打开 [FW-19 拉丝灰](/zh/products/fw-19-forged-wheel?sku=DEMO-FW19-GR)，输入 24 件后加入询价篮。页面保留当前浏览位置，右下角通知显示本次加入的数量。再加一次并点「撤销」，合计应从 48 件回到 24 件。通知约 8 秒后关闭，只允许撤销最近一次操作。切换页面、重新排序或其他标签页修改清单后，旧通知失效。
+
+| 场景 | 可以试的操作 |
+| --- | --- |
+| 目录与搜索 | 路由等待时显示骨架屏，图片先显示模糊预览。无匹配项时可以修改条件或直接询价。按 / 或 ⌘K、Ctrl+K 打开搜索，Esc 关闭 |
+| 产品详情 | 切换 SKU 时立即更新选项。复制型号、规格或工具栏中的联系方式。分享链接保留 SKU，移除追踪参数。悬浮返回按钮可回到列表 |
+| 多款采购 | 从选型矩阵批量加入，打开[询价篮](/zh/rfq/basket)，拖动手柄或用上下移动按钮排序。删除一行后可撤销并恢复原位置 |
+| 询盘表单 | 填写错误邮箱查看提示，刷新后检查草稿，再手动清除。单品按产品和 SKU 区分，整篮单独保存，均按语言隔离 |
+
+询价篮沿用 localStorage，表单草稿使用当前标签页的 sessionStorage，包含已填写的联系方式。共用设备时请主动清除草稿。成功提交后会清除相应草稿。浏览和暂存不会创建 Payload 询盘。页面过渡及图片动效遵循系统的减少动态效果偏好。
+
+### 20.7 手机端采购体验 · M01–M12
+
+使用小于 48rem 的视口，例如 390 × 844。以下界面共用现有 Payload 数据、询价篮和 RFQ 接口，不需要导入新文档。手机浏览器模拟可以验证布局和手势，文件分享还需在支持系统分享的设备上确认。
+
+| 编号 | 入口与操作 | 应观察到的结果 |
+| --- | --- | --- |
+| M01–02 | 产品目录向下滚，再向上滚，打开产品 | 顶栏随方向收起和恢复。底部从站点导航切换为采购操作。多行询价篮在表单进入视口前提供数量汇总和跳转 |
+| M03–04 | 点筛选，拖动顶部手柄，选择直径和 PCD | 在半屏和展开状态间停靠。底部显示实时匹配数，沿用同一可供货 SKU 的筛选条件 |
+| M05 | 在具有多张图片的卡片上横滑 | 图片序号改变，纵向滚动列表仍然可用。仅显示已配置的图片 |
+| M06–07 | 打开 FW-19，点底部「选规格」，改直径、孔距、配色和数量 | 前一项决定后一项可选范围，不存在的组合禁用。快捷数量包含起订量，过滤低于 MOQ 的值 |
+| M08 | 打开 /zh/compare?ids=9,10 并勾选「仅看差异」 | 隐藏相同参数，可左右滑动产品列，参数名固定 |
+| M09 | 产品详情底部点联系 | 检查当前规格、数量和可复制消息。泰语优先显示已启用的 LINE 自定义链接，其他语言优先 WhatsApp。没有配置的渠道不会自动出现 |
+| M10 | 从询价行空白处向左滑，阿拉伯语向右滑 | 露出移除按钮，确认移除后可以撤销。拖动手柄保留排序功能 |
+| M11 | 填写采购需求、联系方式、核对询盘 | 前两步只做本地校验，最后一步才允许提交。测试到核对页即可，清除演示草稿 |
+| M12 | 选规格后打开「规格卡片」 | 下载 1080 × 1350 PNG。支持文件分享时可分享图片，仅支持链接时分享当前 SKU 网址。二维码使用当前站点地址，本机 localhost 不能供外部手机访问 |
+
+卡片采用产品级主图，不能据此判断具体配色。对外使用前要确认图文和产品供应信息。操作面板见 [移动组件](src/components/mobile/)，手势方向、起订量及规格联动测试见 [移动端测试](tests/int/mobile.int.spec.ts)。
+
+### 20.8 模块边界与数据流
+
+以产品选型为例，Payload 存储产品、可供货组合、MOQ 和媒体。Next.js 在服务端读取这些数据，再把目录需要的字段传到浏览器。手机选型面板和桌面矩阵读取同一批 SKU。提交或导出 PDF 时，服务端重新查询产品，检查 SKU 是否仍可供货、数量是否符合要求。
+
+| 层 | 代码入口 | 改动示例 |
+| --- | --- | --- |
+| Payload 后台 | [Products](src/collections/Products.ts)、[Pages](src/collections/Pages)、[Payload 配置](src/payload.config.ts) | 内容字段、可供货选项、编辑权限和页面区块 |
+| Next.js 服务端 | [目录查询](src/server/procurement/loadCatalog.ts)、[目录数据转换](src/server/procurement/projectCatalog.ts)、[详情加载](src/server/procurement/loadProductDetail.ts)、[对比加载](src/server/procurement/loadCompare.ts)、[产品图片](src/server/procurement/productPhotos.ts) | 改查询范围、选择可公开的图片和目录字段；页面路由不直接调用 Payload |
+| 共享业务规则 | [目录查询/分面](src/domain/procurement/catalogQuery.ts)、[对比行](src/domain/procurement/compare.ts)、[SKU 矩阵](src/domain/procurement/skuMatrix.ts)、[选型联动](src/domain/procurement/selection.ts)、[SKU 匹配](src/domain/procurement/wheelSku.ts)、[询价行校验](src/domain/procurement/basket.ts) | 改数量预设、筛选/排序、规格联动顺序、合并条件。这一层不依赖 React 或数据库连接 |
+| 交互前端 | [目录组件](src/components/catalog)、[PDP 展示片段](src/components/product)、[RFQ 表单](src/components/rfq)、[询价篮](src/components/basket)、[手机组件](src/components/mobile) | 改按钮、滑动手势、弹层布局和本地反馈；页面路由只做参数解析与组合 |
+| 提交与导出 | [询盘接口](src/app/api/rfq/route.ts)、[PDF 接口](src/app/api/rfq/pdf/route.ts)、[共同复核](src/server/procurement/resolveItems.ts) | 改服务端校验或提交行为。浏览器传来的规格摘要不能作为报价依据 |
+
+**12 个手机实验的维护入口**
+
+| 编号 | 前端组件与职责 |
+| --- | --- |
+| M01–M02 | [Dock](src/components/mobile/Dock.tsx) 按路由和采购状态切换底栏。[useSmartHeader](src/components/mobile/useSmartHeader.ts) 负责滚动时的顶栏显隐 |
+| M03–M04 | [Sheet](src/components/mobile/Sheet.tsx) 在 Astryx BottomSheet 和 Drawer 之间切换。[BrowseControls](src/components/catalog/BrowseControls.tsx) 传入筛选内容和结果数 |
+| M05 | [SwipeGallery](src/components/mobile/SwipeGallery.tsx) 只接收图片地址、替代文本和滑动回调 |
+| M06–M07 | [Options](src/components/mobile/Options.tsx) 展示规格和快捷数量。[PanelContext](src/components/mobile/PanelContext.tsx) 连接底栏和选型面板，产品购买面板保存当前 SKU 和数量 |
+| M08 | [ComparisonFrame](src/components/catalog/ComparisonFrame.tsx) 负责差异开关与滚动容器，比较页生成表格 |
+| M09 | [FloatingToolbar](src/components/floating/FloatingToolbar.tsx) 依据 Payload 全局联系配置安排渠道、组装消息 |
+| M10 | [手势判定](src/components/mobile/gestures.ts) 区分左右滑动与纵向滚动，询价篮负责实际移除及撤销 |
+| M11 | [QuoteProgress](src/components/mobile/QuoteProgress.tsx) 展示步骤和采购摘要，沿用桌面表单的校验与提交接口 |
+| M12 | [SpecCard](src/components/mobile/SpecCard.tsx) 在浏览器生成 PNG，不向媒体库写文件 |
+
+模块化的完整目录、单向依赖规则和「新增一个模块」检查单见 [模块化样板说明](docs/modular-architecture.md)。边界由[依赖测试](tests/int/procurement-boundaries.int.spec.ts)自动检查：`domain` 不依赖框架与 IO，`server` 不依赖 UI，客户端组件不直接访问 Payload，服务端组件不进入客户端包；产品目录、详情、对比、RFQ 与 home-lab 的路由文件只负责解析参数并组合 loader/组件。
+
+开发时可用 `npm run test:int` 检查目录、询价和模块依赖。新增共享业务代码时，参考[边界测试](tests/int/procurement-boundaries.int.spec.ts)。在自己的电脑复现时，请先准备产品和媒体。示例数据库及图片未随源码发布。
 
 <a id="verify"></a>
 
@@ -937,7 +1060,7 @@ EOF
 
 | 场景 | 具体操作 | 通过标准 |
 |---|---|---|
-| 页面搭建 | 打开页面内容，点添加 Layout | 五个基础区块和十个信任区块均可选 |
+| 页面搭建 | 打开页面内容，点添加 Layout | 基础、信任、图片交互与阅读共 20 个区块均可选 |
 | 内容独立 | 在新草稿改一条 FAQ，查看旧页面 | 旧页面的独立答案不变 |
 | 语言回退 | 对同一记录比较默认查询与禁用回退 | 能区分原译文、缺译与回退 |
 | 四个模板 | 对照工艺、导购、步骤、分栏页面 | 模板各有结构，原有块能继续显示 |
@@ -1016,7 +1139,6 @@ curl --noproxy '*' -fsS 'http://localhost:3000/api/search?locale=zh&q=FW-19&limi
 
 | 下一项 | 可以复用什么 | 首个验收问题 |
 |---|---|---|
-| SKU 批量选择矩阵 | skus、matchRows、lineKey | 一个表格能否只展示存在且可供应的组合，并一次加入多行 |
 | Excel 粘贴与 CSV 询价 | resolveItems、询价篮 | 未知 SKU、重复行、低于 MOQ 能否逐行纠正 |
 | 询价篮分享链接 | 结构化采购明细 | 如何生成可撤销、有期限且不暴露联系方式的只读清单 |
 | 样品申请 | 产品关系、专用表单和邮件适配器 | 样品数量、费用和寄送地址如何与批量询盘分开 |

@@ -1,7 +1,7 @@
 'use client'
 import { Selector } from '@astryxdesign/core/Selector'
 import type { Locale } from '@/utilities/locales'
-import { skuSummary, type WheelSku } from '@/utilities/wheelSku'
+import { skuSummary, type WheelSku } from '@/domain/procurement/wheelSku'
 
 export function SkuPicker({
   rows,

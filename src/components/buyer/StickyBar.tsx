@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { useBuyerTools } from './Settings'
-import { basketCopy } from '@/components/basket/copy'
+import { basketCopy } from '@/domain/procurement/basketCopy'
 import type { Locale } from '@/utilities/locales'
 
 export function StickyBar({
@@ -38,7 +38,7 @@ export function StickyBar({
   if (!show || tools.sticky === false) return null
   return (
     <aside
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white shadow-xl"
+      className="hidden md:block fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white shadow-xl"
       data-testid="sticky-inquiry"
     >
       <section className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">

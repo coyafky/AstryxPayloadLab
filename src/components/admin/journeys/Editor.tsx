@@ -5,7 +5,7 @@ import { Search, Route } from 'lucide-react'
 import { uiLocale } from '../translations/labels'
 import { adminLabel as l } from '@/utilities/adminLabels'
 import type { Inquiry } from '@/payload-types'
-import type { Journey } from '@/components/journey/model'
+import type { Journey } from '@/domain/journey'
 import { Timeline, title, order, unknown } from './Timeline'
 
 function products(r: Inquiry) {

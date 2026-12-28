@@ -1,7 +1,7 @@
-import { sameSku, skuSummary, type WheelSku } from '@/utilities/wheelSku'
+import { sameSku, skuSummary, type WheelSku } from '@/domain/procurement/wheelSku'
 import type { Payload } from 'payload'
 import { z } from 'zod'
-import { lineSchema, lineKey } from '@/components/basket/model'
+import { lineSchema, lineKey } from '@/domain/procurement/basket'
 
 const variants = z.array(
   z.object({
@@ -49,15 +49,13 @@ export async function resolveItems(payload: Payload, raw: unknown) {
         /* Unconfigured products can be requested without selections. */
       }
       if (!catalog.has(doc.id)) catalog.set(doc.id, new Map())
-      catalog
-        .get(doc.id)!
-        .set(locale, {
-          name: doc.name,
-          model: doc.model || '',
-          moq: doc.moq || 1,
-          skus: doc.skus ?? [],
-          groups,
-        })
+      catalog.get(doc.id)!.set(locale, {
+        name: doc.name,
+        model: doc.model || '',
+        moq: doc.moq || 1,
+        skus: doc.skus ?? [],
+        groups,
+      })
     }
   }
   const items = []

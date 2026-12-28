@@ -37,11 +37,7 @@ type ApiSearchResponse = {
 
 function tokenMatch(haystack: string, query: string) {
   const hay = haystack.toLowerCase()
-  const tokens = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   if (!tokens.length) return false
   return tokens.every((token) => hay.includes(token))
 }
@@ -139,7 +135,23 @@ export function GlobalSearchCommand({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (event.isComposing || event.repeat || event.defaultPrevented) return
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        return
+      }
+      const target = event.target
+      const slash =
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !(
+          target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.closest('input,textarea,select,[role=textbox],[role=dialog]'))
+        )
+      if (slash || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
         event.preventDefault()
         setIsOpen((open) => !open)
       }

@@ -1,7 +1,6 @@
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { Button } from '@astryxdesign/core/Button'
+import { loadEnabledCampaigns } from '@/server/marketing/loadCampaigns'
 import { siteHref } from '@/utilities/siteHref'
 import type { Locale } from '@/utilities/locales'
 import { matches } from './model'
@@ -11,16 +10,7 @@ export async function CampaignBanner({ locale }: { locale: Locale }) {
   const params = new URLSearchParams(h.get('x-buyer-utm') || '')
   if (!params.get('utm_source')) return null
   const path = h.get('x-buyer-path') || '/'
-  const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'campaigns',
-    where: { enabled: { equals: true } },
-    pagination: false,
-    depth: 1,
-    locale,
-    sort: ['-priority', '-updatedAt'],
-    populate: { products: { name: true, model: true, slug: true } },
-  })
+  const docs = await loadEnabledCampaigns(locale)
   const now = Date.now()
   const c = docs.find((row) => matches(row, locale, path, params, now))
   if (!c) return null

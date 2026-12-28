@@ -1,3 +1,6 @@
+import { StoryBlock, Metrics } from './Reading/Story'
+import { WheelStudio } from './Interaction/WheelStudio'
+import { Hotspots, Comparison, ProcessStory } from './Interaction/Visuals'
 import { TrustBlock } from './Trust/Component'
 import { Fragment } from 'react'
 import { HStack } from '@astryxdesign/core/Layout'
@@ -12,6 +15,23 @@ import { FormBlock } from './Form/Component'
 
 export function RenderBlock({ block, locale }: { block: Page['layout'][number]; locale: Locale }) {
   switch (block.blockType) {
+    case 'interactiveStory':
+      return <StoryBlock block={block} locale={locale} />
+    case 'readingMetrics':
+      return <Metrics block={block} locale={locale} />
+    case 'wheelStudio':
+      return <WheelStudio block={block} locale={locale} />
+    case 'imageHotspots':
+      return <Hotspots block={block} />
+    case 'imageComparison':
+      return <Comparison block={block} />
+    case 'manufacturingProcess':
+      if (
+        block.items?.length &&
+        block.items.every((s) => typeof s.file === 'object' && s.file?.url)
+      )
+        return <ProcessStory block={block} />
+      return <TrustBlock block={block} locale={locale} />
     default:
       return <TrustBlock block={block} locale={locale} />
     case 'content':

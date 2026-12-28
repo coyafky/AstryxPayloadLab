@@ -1,15 +1,14 @@
-import { skuSummary, unavailable } from '@/utilities/wheelSku'
-import config from '@payload-config'
+import { skuSummary, unavailable } from '@/domain/procurement/wheelSku'
 import Link from 'next/link'
-import { getPayload } from 'payload'
 
 import { Media } from '@/components/Media'
 import { SiteShell } from '@/components/nav/SiteShell'
+import { loadRfqProduct } from '@/server/procurement/loadRfqProduct'
 import { dirOf, localeLabels, locales, normalizeLocale } from '@/utilities/locales'
 import { buildPageMetadata } from '@/utilities/pageMeta'
 
-import { rfqCopy } from './copy'
-import { RfqForm } from './RfqForm'
+import { rfqCopy } from '@/components/rfq/copy'
+import { RfqForm } from '@/components/rfq/RfqForm'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,22 +39,7 @@ export default async function RfqPage({ params, searchParams }: Args) {
   const t = rfqCopy[locale]
   const dir = dirOf(locale)
 
-  const payload = await getPayload({ config })
-
-  let product = null
-  if (productParam && /^\d+$/.test(productParam)) {
-    const result = await payload.find({
-      collection: 'products',
-      where: { id: { equals: Number(productParam) } },
-      limit: 1,
-      depth: 2,
-      locale,
-    })
-    product = result.docs[0] ?? null
-  }
-
-  const available = product?.skus?.filter((row) => row.available) ?? []
-  const sku = requested ? available.find((row) => row.code === requested) : available[0]
+  const { product, sku } = await loadRfqProduct(productParam, requested, locale)
   if ((requested || product?.skus?.length) && !sku)
     return (
       <SiteShell locale={locale} pagePath="/rfq">
@@ -168,7 +152,9 @@ export default async function RfqPage({ params, searchParams }: Args) {
             <RfqForm
               locale={locale}
               copy={t}
-              product={product ? { id: product.id, name: product.name, sku } : null}
+              product={
+                product ? { id: product.id, name: product.name, moq: product.moq ?? 1, sku } : null
+              }
               initialQuantity={initialQuantity ?? (sku ? (product?.moq ?? 1) : null)}
             />
           </section>

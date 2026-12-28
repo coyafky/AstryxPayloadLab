@@ -1,7 +1,7 @@
 'use client'
 import { useField, useTranslation } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
-import type { Journey } from '@/components/journey/model'
+import type { Journey } from '@/domain/journey'
 import { uiLocale } from '../translations/labels'
 import { adminLabel as l } from '@/utilities/adminLabels'
 

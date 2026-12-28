@@ -1,6 +1,7 @@
 'use client'
 
 import { Badge } from '@astryxdesign/core/Badge'
+import {feedback} from '@/components/feedback/words'
 import { Button } from '@astryxdesign/core/Button'
 import { Card } from '@astryxdesign/core/Card'
 import { PowerSearch } from '@astryxdesign/core/PowerSearch'
@@ -420,7 +421,7 @@ export function SearchExperience({ locale, items, initialQuery }: SearchExperien
                 size="sm"
                 onClick={clearAll}
                 data-testid="search-empty-clear"
-              />
+              /><a href={'/'+locale+'/rfq'} data-testid="empty-rfq" className="ms-3 inline-block py-2 text-sm font-medium underline">{feedback[locale].rfq}</a>
             </div>
           </Card>
         )}

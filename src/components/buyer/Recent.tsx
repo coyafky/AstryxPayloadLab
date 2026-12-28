@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import Link from 'next/link'
+import { browseCopy } from '@/components/catalog/browse'
 import { preference } from '@/components/journey/session'
 import { productImage } from '@/utilities/productFormat'
 import type { Product } from '@/payload-types'
@@ -24,10 +25,19 @@ export function remember(id: number) {
     window.dispatchEvent(new Event('recent-change'))
   } catch {}
 }
-export function Recent({ locale, current }: { locale: Locale; current?: number }) {
+export function Recent({
+  locale,
+  current,
+  drawerId,
+}: {
+  locale: Locale
+  current?: number
+  drawerId?: string
+}) {
   const settings = useBuyerTools()
   const enabled = settings.recent !== false
   const [products, set] = useState<Product[]>([])
+  const [busy, pending] = useState(false)
   const count = settings.recentLimit || 4
   useEffect(() => {
     if (!enabled) return
@@ -41,9 +51,11 @@ export function Recent({ locale, current }: { locale: Locale; current?: number }
               .slice(0, count)
           : []
       if (!ids.length) {
+        pending(false)
         set([])
         return
       }
+      pending(true)
       const controller = new AbortController()
       request = controller
       const query = new URLSearchParams({
@@ -63,6 +75,9 @@ export function Recent({ locale, current }: { locale: Locale; current?: number }
         .catch(() => {
           if (!controller.signal.aborted) set([])
         })
+        .finally(() => {
+          if (!controller.signal.aborted) pending(false)
+        })
     }
     function init() {
       if (current && preference() === 'yes') remember(current)
@@ -77,14 +92,20 @@ export function Recent({ locale, current }: { locale: Locale; current?: number }
       window.removeEventListener('journey-choice', init)
     }
   }, [locale, count, current, enabled])
-  if (!enabled || !products.length) return null
+  if (!enabled) return null
+  if (drawerId && busy)
+    return <progress aria-label={copy[locale].recent} className="w-full accent-neutral-900" />
+  if (!products.length)
+    return drawerId ? <p className="text-sm text-neutral-600">{browseCopy[locale][8]}</p> : null
   return (
     <section
-      className="mx-auto my-8 grid w-full max-w-7xl gap-4 px-4 md:px-6"
+      className={drawerId ? 'grid gap-4' : 'mx-auto my-8 grid w-full max-w-7xl gap-4 px-4 md:px-6'}
       data-testid="recent-products"
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">{settings.recentTitle || copy[locale].recent}</h2>
+        {!drawerId && (
+          <h2 className="text-xl font-semibold">{settings.recentTitle || copy[locale].recent}</h2>
+        )}
         <Button
           size="sm"
           variant="secondary"
@@ -94,16 +115,17 @@ export function Recent({ locale, current }: { locale: Locale; current?: number }
               sessionStorage.removeItem(key)
             } catch {}
             set([])
+            window.dispatchEvent(new Event('recent-change'))
           }}
         />
       </header>
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className={drawerId ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'}>
         {products.map((p) => {
           const image = productImage(p)
           return (
             <Link
               key={p.id}
-              href={'/' + locale + '/products/' + p.slug}
+              href={'/' + locale + '/products/' + p.slug + (drawerId ? '?from=' + drawerId : '')}
               className="flex items-center gap-3 border-t border-neutral-200 pt-3"
             >
               {image && (

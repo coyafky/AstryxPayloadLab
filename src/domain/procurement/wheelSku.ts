@@ -1,5 +1,5 @@
 import type { Product } from '@/payload-types'
-import type { Locale } from './locales'
+import type { Locale } from '@/utilities/locales'
 
 export type WheelSku = NonNullable<Product['skus']>[number]
 export const skuFields = ['diameter', 'widthJ', 'pcd', 'offset', 'finish'] as const
@@ -20,8 +20,11 @@ export function skuValues(row: WheelSku) {
   const { diameter, widthJ, pcd, offset, finish } = row
   return { diameter, widthJ, pcd, offset: String(offset), finish }
 }
+export function finishLabel(finish: WheelSku['finish'], locale: Locale) {
+  return colors[finish][{ en: 0, zh: 1, th: 2, ar: 3 }[locale]]
+}
 export function skuSummary(row: WheelSku, locale: Locale) {
-  const color = colors[row.finish][{ en: 0, zh: 1, th: 2, ar: 3 }[locale]]
+  const color = finishLabel(row.finish, locale)
   return [row.diameter + '" × ' + row.widthJ, 'PCD ' + row.pcd, 'ET ' + row.offset, color].join(
     ' · ',
   )

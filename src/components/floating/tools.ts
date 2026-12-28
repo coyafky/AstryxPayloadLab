@@ -1,12 +1,14 @@
+import { skuSummary } from '@/domain/procurement/wheelSku'
 import type { FloatingTool } from '@/payload-types'
 import { isLocale, type Locale } from '@/utilities/locales'
 
 export type Tool = NonNullable<FloatingTool['tools']>[number]
 export type ProductContext = {
-  sku?: import('@/utilities/wheelSku').WheelSku
+  sku?: import('@/domain/procurement/wheelSku').WheelSku
   id: number | string
   name: string
   model?: string | null
+  moq?: number
   quantity: number
 }
 export const copy = {
@@ -130,5 +132,21 @@ export function chatLink(
     : [t.hello, product?.name, product?.model, product && t.qty + ' · ' + product.quantity, url]
         .filter(Boolean)
         .join('\n')
-  return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text)
+  return (
+    'https://wa.me/' +
+    digits +
+    '?text=' +
+    encodeURIComponent(
+      product?.sku
+        ? [
+            text,
+            product.sku.code,
+            skuSummary(product.sku, locale),
+            template && t.qty + ' · ' + product.quantity,
+          ]
+            .filter(Boolean)
+            .join('\n')
+        : text,
+    )
+  )
 }

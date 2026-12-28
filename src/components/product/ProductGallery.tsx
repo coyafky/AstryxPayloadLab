@@ -1,5 +1,8 @@
 'use client'
 
+import { ProgressivePhoto } from '@/components/feedback/Actions'
+import { shareURL } from '@/components/feedback/model'
+import { feedback } from '@/components/feedback/words'
 import { Button } from '@astryxdesign/core/Button'
 import { useLightbox } from '@astryxdesign/core/Lightbox'
 import { Tab, TabList } from '@astryxdesign/core/TabList'
@@ -10,11 +13,13 @@ import type { Locale } from '@/utilities/locales'
 import { productCopy } from './productCopy'
 
 type GalleryImage = {
+  preview?: string | null
   src: string
   alt: string
 }
 
 type ProductGalleryProps = {
+  skuCode?: string
   locale: Locale
   productName: string
   images: GalleryImage[]
@@ -22,7 +27,17 @@ type ProductGalleryProps = {
 
 function ChevronLeft() {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M15 5l-7 7 7 7" />
     </svg>
   )
@@ -30,7 +45,17 @@ function ChevronLeft() {
 
 function ChevronRight() {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M9 5l7 7-7 7" />
     </svg>
   )
@@ -38,7 +63,17 @@ function ChevronRight() {
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
     </svg>
   )
@@ -46,7 +81,17 @@ function HeartIcon({ filled }: { filled: boolean }) {
 
 function ShareIcon() {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle cx="18" cy="5" r="2.5" />
       <circle cx="6" cy="12" r="2.5" />
       <circle cx="18" cy="19" r="2.5" />
@@ -57,7 +102,17 @@ function ShareIcon() {
 
 function CompareIcon() {
   return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4L12 3zM5 18h14" />
     </svg>
   )
@@ -71,19 +126,20 @@ function PlayIcon() {
   )
 }
 
-export function ProductGallery({ locale, productName, images }: ProductGalleryProps) {
+export function ProductGallery({ skuCode, locale, productName, images }: ProductGalleryProps) {
   const copy = productCopy[locale]
   const [mediaTab, setMediaTab] = useState<'photos' | 'video'>('photos')
   const [activeIndex, setActiveIndex] = useState(0)
   const [favorite, setFavorite] = useState(false)
   const [compared, setCompared] = useState(false)
-  const [shared, setShared] = useState(false)
+  const [shared, setShared] = useState('')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const galleryImages = useMemo(
     () =>
       images.map((image, index) => ({
         src: image.src,
+        preview: image.preview,
         alt: copy.gallery.imageAlt(productName, index),
       })),
     [copy.gallery, images, productName],
@@ -120,18 +176,36 @@ export function ProductGallery({ locale, productName, images }: ProductGalleryPr
   }
 
   async function shareProduct() {
-    try {
-      await navigator.clipboard?.writeText(window.location.href)
-    } catch {
-      // Clipboard can be unavailable in embedded previews; keep feedback local.
+    const url = shareURL(location.href, skuCode)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: productName,
+          text: [productName, skuCode].filter(Boolean).join(' · '),
+          url,
+        })
+        return
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+      }
     }
-    setShared(true)
+    try {
+      await navigator.clipboard.writeText(url)
+      setShared(copy.gallery.linkCopied)
+    } catch {
+      setShared(feedback[locale].failed + ' ' + url)
+    }
     if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setShared(false), 2000)
+    timerRef.current = setTimeout(() => setShared(''), 6000)
   }
 
   return (
     <div data-testid="product-gallery">
+      {shared && (
+        <output className="block select-all break-all rounded-lg bg-neutral-100 p-3 text-sm">
+          {shared}
+        </output>
+      )}
       <TabList
         role="tablist"
         value={mediaTab}
@@ -183,10 +257,11 @@ export function ProductGallery({ locale, productName, images }: ProductGalleryPr
                   data-testid="gallery-main-button"
                   className="block w-full cursor-zoom-in"
                 >
-                  <img
+                  <ProgressivePhoto
+                    preview={mainImage.preview}
                     src={mainImage.src}
                     alt={mainImage.alt}
-                    data-testid="gallery-main-image"
+                    testId="gallery-main-image"
                     className="aspect-square w-full object-cover md:aspect-[4/3]"
                   />
                 </button>
@@ -209,7 +284,7 @@ export function ProductGallery({ locale, productName, images }: ProductGalleryPr
                   <button
                     type="button"
                     onClick={shareProduct}
-                    aria-label={shared ? copy.gallery.linkCopied : copy.gallery.share}
+                    aria-label={copy.gallery.share}
                     data-testid="gallery-share"
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:text-neutral-950"
                   >
@@ -266,7 +341,12 @@ export function ProductGallery({ locale, productName, images }: ProductGalleryPr
           )}
         </div>
       ) : (
-        <div id="pdp-gallery-video" role="tabpanel" aria-label={copy.gallery.video} data-testid="gallery-video-panel">
+        <div
+          id="pdp-gallery-video"
+          role="tabpanel"
+          aria-label={copy.gallery.video}
+          data-testid="gallery-video-panel"
+        >
           <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 text-white">
             <div className="flex aspect-video items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#334155,transparent_55%),radial-gradient(circle_at_75%_75%,#1d4ed8,transparent_55%)]">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-neutral-900">
@@ -276,7 +356,12 @@ export function ProductGallery({ locale, productName, images }: ProductGalleryPr
             <div className="flex flex-col items-start gap-3 bg-white p-5 text-neutral-900">
               <h3 className="text-lg font-semibold">{copy.gallery.videoTitle}</h3>
               <p className="text-sm text-neutral-600">{copy.gallery.videoBody}</p>
-              <Button href={`/${locale}/rfq`} label={copy.gallery.videoCta} variant="secondary" size="sm" />
+              <Button
+                href={`/${locale}/rfq`}
+                label={copy.gallery.videoCta}
+                variant="secondary"
+                size="sm"
+              />
             </div>
           </div>
         </div>

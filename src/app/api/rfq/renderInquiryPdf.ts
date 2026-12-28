@@ -2,8 +2,8 @@ import type { Payload } from 'payload'
 import type { Locale } from '@/utilities/locales'
 import { dirOf } from '@/utilities/locales'
 import { chromium } from 'playwright-core'
-import { basketCopy } from '@/components/basket/copy'
-import { total } from '@/components/basket/model'
+import { basketCopy } from '@/domain/procurement/basketCopy'
+import { total } from '@/domain/procurement/basket'
 
 export type PdfLine = {
   sku?: string | null

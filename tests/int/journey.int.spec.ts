@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Payload } from 'payload'
-import { advance, idle, safePath, touch, type Visit } from '@/components/journey/model'
+import { advance, idle, safePath, touch, type Visit } from '@/domain/journey'
 import { decide, record, visit, finishVisit } from '@/components/journey/session'
 import { attribution } from '@/app/api/rfq/journey'
 const now = Date.now()

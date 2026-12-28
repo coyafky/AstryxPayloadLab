@@ -1,42 +1,36 @@
 'use client'
+import { Options } from '../mobile/Options'
 
 import { StickyBar } from '@/components/buyer/StickyBar'
 import { CatalogDownload } from '@/components/buyer/CatalogDownload'
 import { useRouter } from 'next/navigation'
 import { SkuPicker } from '@/components/catalog/SkuPicker'
-import { skuLine, skuSummary, type WheelSku } from '@/utilities/wheelSku'
+import { skuLine, skuSummary, type WheelSku } from '@/domain/procurement/wheelSku'
 import { AddToBasket } from '@/components/basket/Basket'
 import { Badge } from '@astryxdesign/core/Badge'
 import { Button } from '@astryxdesign/core/Button'
 import { Collapsible } from '@astryxdesign/core/Collapsible'
 import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { useState } from 'react'
+import { CopyAction } from '@/components/feedback/Actions'
+import { feedback } from '@/components/feedback/words'
+import { useOptimistic, useTransition, useState } from 'react'
 
 import type { Locale } from '@/utilities/locales'
+import { formatPrice } from '@/utilities/productFormat'
+import type { ProductCustomization, ProductVariantGroup } from '@/domain/procurement/productContent'
 
 import { useContactProduct } from '@/components/floating/ProductContext'
 import { productCopy } from './productCopy'
 
-export type ProductVariantOption = {
-  label: string
-  swatch?: string
-  priceAdjustment?: number
-}
-
-export type ProductVariantGroup = {
-  key: string
-  label: string
-  display?: 'buttons' | 'swatches'
-  options: ProductVariantOption[]
-}
-
-export type ProductCustomization = {
-  label: string
-  price: string
-  note: string
-}
+export type {
+  ProductVariantOption,
+  ProductVariantGroup,
+  ProductCustomization,
+} from '@/domain/procurement/productContent'
 
 type ProductPurchasePanelProps = {
+  image?: string
+  specsText: string
   skus: WheelSku[]
   sku?: WheelSku
   slug: string
@@ -53,16 +47,10 @@ type ProductPurchasePanelProps = {
   customizations: ProductCustomization[]
 }
 
-function formatPrice(value: number) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
 export function ProductPurchasePanel({
-  sku,
+  image,
+  sku: confirmed,
+  specsText,
   skus,
   slug,
   locale,
@@ -78,6 +66,9 @@ export function ProductPurchasePanel({
   customizations,
 }: ProductPurchasePanelProps) {
   const router = useRouter()
+  const [sku, showSku] = useOptimistic(confirmed)
+  const [pending, start] = useTransition()
+  const f = feedback[locale]
   const copy = productCopy[locale]
   const [selections, setSelections] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {}
@@ -88,7 +79,7 @@ export function ProductPurchasePanel({
   })
   const [quantity, setQuantity] = useState(moq > 0 ? moq : 1)
 
-  useContactProduct({ id: productId, name: productName, model, quantity, sku })
+  useContactProduct({ id: productId, name: productName, model, moq, quantity, sku })
   const hasPrice = typeof priceMin === 'number' && typeof priceMax === 'number'
   const selectedSummary = variants
     .map((group) => selections[group.key])
@@ -97,6 +88,41 @@ export function ProductPurchasePanel({
   const rfqHref = `/${locale}/rfq?product=${encodeURIComponent(String(productId))}&quantity=${quantity}${sku ? '&sku=' + encodeURIComponent(sku.code) : ''}`
   const contactHref = `mailto:sales@meridian-demo.example?subject=${encodeURIComponent(productName)}`
 
+  const select = (code: string) => {
+    const row = skus.find((s) => s.code === code)
+    if (!row) return
+    const query = new URLSearchParams(location.search)
+    query.set('sku', code)
+    start(() => {
+      showSku(row)
+      router.replace('/' + locale + '/products/' + slug + '?' + query, { scroll: false })
+    })
+  }
+  const item = {
+    locale,
+    productId: Number(productId),
+    name: productName,
+    slug,
+    model: model || '',
+    moq: moq || 1,
+    quantity,
+    ...(sku
+      ? { ...skuLine(sku), skuSummary: skuSummary(sku, locale) }
+      : { options: variants.map((g) => ({ key: g.key, value: selections[g.key] })) }),
+  }
+  const amount = (
+    <NumberInput
+      label={copy.info.quantityLabel}
+      value={quantity}
+      min={moq > 0 ? moq : 1}
+      isIntegerOnly
+      onChange={(value) => {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          setQuantity(Math.max(moq > 0 ? moq : 1, Math.floor(value)))
+        }
+      }}
+    />
+  )
   return (
     <div className="flex flex-col gap-5" data-testid="product-purchase-panel">
       <div className="flex flex-wrap items-center gap-2">
@@ -133,18 +159,22 @@ export function ProductPurchasePanel({
       </div>
 
       <div className="flex flex-col gap-4">
-        {sku && (
-          <SkuPicker
-            current={sku}
-            rows={skus}
-            locale={locale}
-            onChange={(code) =>
-              router.replace(`/${locale}/products/${slug}?sku=${encodeURIComponent(code)}`, {
-                scroll: false,
-              })
-            }
-          />
-        )}
+        {sku && <SkuPicker current={sku} rows={skus} locale={locale} onChange={select} />}
+        {pending && <small role="status">{f.loading}…</small>}
+        <section data-testid="copy-product" className="flex flex-wrap gap-2">
+          {model && <CopyAction locale={locale} label={f.model} value={model} />}
+          {(sku || specsText || selectedSummary) && (
+            <CopyAction
+              locale={locale}
+              label={f.spec}
+              value={
+                sku
+                  ? [model, sku.code, skuSummary(sku, locale)].filter(Boolean).join(' · ')
+                  : [model, selectedSummary, specsText].filter(Boolean).join(' · ')
+              }
+            />
+          )}
+        </section>
         {variants.map((group) => (
           <div key={group.key} data-testid={`variant-group-${group.key}`}>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
@@ -189,35 +219,22 @@ export function ProductPurchasePanel({
         ) : null}
       </div>
 
-      <div className="max-w-[180px]">
-        <NumberInput
-          label={copy.info.quantityLabel}
-          value={quantity}
-          min={moq > 0 ? moq : 1}
-          isIntegerOnly
-          onChange={(value) => {
-            if (typeof value === 'number' && Number.isFinite(value)) {
-              setQuantity(Math.max(moq > 0 ? moq : 1, Math.floor(value)))
-            }
-          }}
-        />
-      </div>
+      <section className="max-w-48">{amount}</section>
+      <Options
+        image={image}
+        spec={specsText}
+        href={rfqHref}
+        item={item}
+        sku={sku}
+        rows={skus}
+        select={select}
+        setQuantity={setQuantity}
+      >
+        {amount}
+      </Options>
 
       <div className="flex flex-col gap-2.5">
-        <AddToBasket
-          item={{
-            locale,
-            productId: Number(productId),
-            name: productName,
-            slug,
-            model: model || '',
-            moq: moq || 1,
-            quantity,
-            ...(sku
-              ? { ...skuLine(sku), skuSummary: skuSummary(sku, locale) }
-              : { options: variants.map((g) => ({ key: g.key, value: selections[g.key] })) }),
-          }}
-        />
+        <AddToBasket item={item} />
         <Button
           href={rfqHref}
           label={copy.info.rfqCta}
@@ -234,8 +251,15 @@ export function ProductPurchasePanel({
           width="100%"
           data-testid="pdp-contact-cta"
         />
-        <CatalogDownload locale={locale}/>
-        <StickyBar locale={locale} href={rfqHref} title={model||productName} sku={sku?.code} quantity={quantity} cta={copy.info.rfqCta}/>
+        <CatalogDownload locale={locale} />
+        <StickyBar
+          locale={locale}
+          href={rfqHref}
+          title={model || productName}
+          sku={sku?.code}
+          quantity={quantity}
+          cta={copy.info.rfqCta}
+        />
         <p className="text-xs text-neutral-500">{copy.info.responseNote}</p>
       </div>
 

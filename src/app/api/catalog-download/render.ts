@@ -1,6 +1,6 @@
 import type { Product } from '@/payload-types'
 import { dirOf, type Locale } from '@/utilities/locales'
-import { skuSummary } from '@/utilities/wheelSku'
+import { skuSummary } from '@/domain/procurement/wheelSku'
 import { printDocument } from '../rfq/renderInquiryPdf'
 import sharp from 'sharp'
 import { basename, join } from 'node:path'

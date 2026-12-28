@@ -205,7 +205,17 @@ export interface Page {
   /**
    * 所有语言共用。切换模板会保留 Hero、内容区块和 SEO。可先通过草稿预览效果。
    */
-  template?: ('default' | 'wheelManufacturing' | 'tireProducts' | 'tireManufacturing' | 'customAluminum') | null;
+  template?:
+    | (
+        | 'default'
+        | 'readingLab'
+        | 'interactionLab'
+        | 'wheelManufacturing'
+        | 'tireProducts'
+        | 'tireManufacturing'
+        | 'customAluminum'
+      )
+    | null;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
@@ -265,6 +275,11 @@ export interface Page {
     | FaqAccordionBlock
     | TradeAssuranceBlock
     | DocumentLibraryBlock
+    | WheelStudioBlock
+    | ImageHotspotsBlock
+    | ImageComparisonBlock
+    | InteractiveStoryBlock
+    | ReadingMetricsBlock
   )[];
   meta?: {
     /**
@@ -1078,6 +1093,10 @@ export interface ManufacturingProcessBlock {
   items: {
     title: string;
     detail: string;
+    /**
+     * Media 为公开资源。仅上传获准公开、已脱敏的材料。
+     */
+    file?: (number | null) | Media;
     id?: string | null;
   }[];
   id?: string | null;
@@ -1223,6 +1242,129 @@ export interface DocumentLibraryBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'documentLibrary';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WheelStudioBlock".
+ */
+export interface WheelStudioBlock {
+  heading: string;
+  intro?: string | null;
+  spin: {
+    atlas: number | Media;
+    columns: number;
+    rows: number;
+  };
+  assembly: {
+    atlas: number | Media;
+    columns: number;
+    rows: number;
+  };
+  finishes: {
+    title: string;
+    photo: number | Media;
+    tone: string;
+    id?: string | null;
+  }[];
+  gallery?:
+    | {
+        title: string;
+        asset: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  drawing: number | Media;
+  lines: {
+    title: string;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+    id?: string | null;
+  }[];
+  scenes: {
+    title: string;
+    frame: number;
+    x: number;
+    y: number;
+    zoom: number;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'wheelStudio';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageHotspotsBlock".
+ */
+export interface ImageHotspotsBlock {
+  heading: string;
+  intro?: string | null;
+  image: number | Media;
+  points: {
+    x: number;
+    y: number;
+    title: string;
+    detail: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageHotspots';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageComparisonBlock".
+ */
+export interface ImageComparisonBlock {
+  heading: string;
+  intro?: string | null;
+  before: number | Media;
+  beforeLabel: string;
+  after: number | Media;
+  afterLabel: string;
+  split: number;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageComparison';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InteractiveStoryBlock".
+ */
+export interface InteractiveStoryBlock {
+  heading: string;
+  intro?: string | null;
+  mode: 'timeline' | 'tabs' | 'rail' | 'accordion' | 'bento' | 'stack' | 'disclosure' | 'navigation';
+  entries: {
+    title: string;
+    detail: string;
+    image?: (number | null) | Media;
+    destination?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'interactiveStory';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReadingMetricsBlock".
+ */
+export interface ReadingMetricsBlock {
+  heading: string;
+  intro?: string | null;
+  source: string;
+  metrics: {
+    title: string;
+    value: number;
+    unit?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'readingMetrics';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1914,6 +2056,11 @@ export interface PagesSelect<T extends boolean = true> {
         faqAccordion?: T | FaqAccordionBlockSelect<T>;
         tradeAssurance?: T | TradeAssuranceBlockSelect<T>;
         documentLibrary?: T | DocumentLibraryBlockSelect<T>;
+        wheelStudio?: T | WheelStudioBlockSelect<T>;
+        imageHotspots?: T | ImageHotspotsBlockSelect<T>;
+        imageComparison?: T | ImageComparisonBlockSelect<T>;
+        interactiveStory?: T | InteractiveStoryBlockSelect<T>;
+        readingMetrics?: T | ReadingMetricsBlockSelect<T>;
       };
   meta?:
     | T
@@ -2066,6 +2213,7 @@ export interface ManufacturingProcessBlockSelect<T extends boolean = true> {
     | {
         title?: T;
         detail?: T;
+        file?: T;
         id?: T;
       };
   id?: T;
@@ -2201,6 +2349,140 @@ export interface DocumentLibraryBlockSelect<T extends boolean = true> {
         file?: T;
         detail?: T;
         products?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WheelStudioBlock_select".
+ */
+export interface WheelStudioBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  spin?:
+    | T
+    | {
+        atlas?: T;
+        columns?: T;
+        rows?: T;
+      };
+  assembly?:
+    | T
+    | {
+        atlas?: T;
+        columns?: T;
+        rows?: T;
+      };
+  finishes?:
+    | T
+    | {
+        title?: T;
+        photo?: T;
+        tone?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        title?: T;
+        asset?: T;
+        id?: T;
+      };
+  drawing?: T;
+  lines?:
+    | T
+    | {
+        title?: T;
+        x1?: T;
+        y1?: T;
+        x2?: T;
+        y2?: T;
+        id?: T;
+      };
+  scenes?:
+    | T
+    | {
+        title?: T;
+        frame?: T;
+        x?: T;
+        y?: T;
+        zoom?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageHotspotsBlock_select".
+ */
+export interface ImageHotspotsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  image?: T;
+  points?:
+    | T
+    | {
+        x?: T;
+        y?: T;
+        title?: T;
+        detail?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageComparisonBlock_select".
+ */
+export interface ImageComparisonBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  before?: T;
+  beforeLabel?: T;
+  after?: T;
+  afterLabel?: T;
+  split?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InteractiveStoryBlock_select".
+ */
+export interface InteractiveStoryBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  mode?: T;
+  entries?:
+    | T
+    | {
+        title?: T;
+        detail?: T;
+        image?: T;
+        destination?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ReadingMetricsBlock_select".
+ */
+export interface ReadingMetricsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  source?: T;
+  metrics?:
+    | T
+    | {
+        title?: T;
+        value?: T;
+        unit?: T;
         id?: T;
       };
   id?: T;

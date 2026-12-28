@@ -652,6 +652,7 @@ npx @astryxdesign/cli doctor
   - `tools/list` 返回 27 个 tool：`findPages/createPages/updatePages`、`findPosts/createPosts/updatePosts`、`findProducts/createProducts/updateProducts`、`findProductCategories/create/update`、`findMedia/create/update`、`findCategories/create/update`、`findPageMeta/create/update`、`findInquiries/updateInquiries`、`findHeader/updateHeader`、`findFooter/updateFooter`；未开放操作（`deletePages`、`createInquiries`）不会被注册。
   - `tools/call findPages` 返回含 `home` 的原生 Page（可见 hero/layout/meta）；`findProducts`（zh）返回中文产品；`findHeader` 返回 navItems。
 - 用 EgoLite 实测后台：登录 →「MCP → API Keys」列表可见 → Create New 显示「API Key / Generate new API key」、当前用户（Lab Admin）、Label/Description、按集合分组的 Find/Create/Update 勾选；与官方文档流程一致。
+- Cindy 宿主：`request_mcp_setup({ name: 'Payload Lab MCP', url: 'http://localhost:3000/api/mcp', transport: 'http' })` 返回 `status: saved, serverId: custom_payload-lab-mcp`；凭证（Bearer key）需由用户在宿主 MCP 设置表单中填入（key 在 Payload 后台 MCP → API Keys 创建并复制）。
 - 研究文档 `docs/payload-native-best-practices.md` 总结了官方写法：页面用 Pages 文档（hero + 原生 layout blocks + plugin-seo meta tab）→ Next.js `RenderHero`/`RenderBlocks` + `generateMeta` 读取 `doc.meta`；Astryx 放在 block 展示层；代码路由只用于数据驱动页并另挂 meta；以及 MCP 的权限、key、Bearer、onEvent、overrideResponse 等最佳实践与项目差距清单。
 
 

@@ -1,4 +1,4 @@
-import { advance, idle, touch, type Visit } from './model'
+import { advance, idle, touch, type Visit } from '@/domain/journey'
 
 const key = 'meridian.visit.v1'
 const choice = key + '.choice'

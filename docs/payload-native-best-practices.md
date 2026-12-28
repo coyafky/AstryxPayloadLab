@@ -86,6 +86,7 @@
   - `tools/call findPages` 返回 3 份文档（含 `home`），能看到原生 `hero`、`layout`、`meta` 字段；
   - `tools/call findProducts`（locale=zh）返回中文产品（FF-18 等）；`findHeader` 返回 `navItems` 结构。
 - 用 EgoLite 在后台实测：登录 →「MCP → API Keys」列表可见 → Create New 页面有 **API Key + Generate new API key**、自动带当前用户 Lab Admin、Label/Description、按集合分组的 Find/Create/Update 复选；创建流程与官方文档一致。
+- Cindy 宿主接入：调用宿主的 MCP 配置表单（`request_mcp_setup`）保存了 `Payload Lab MCP` → `http://localhost:3000/api/mcp`（transport http，`serverId: custom_payload-lab-mcp`）。**还需在 Cindy 的 MCP 设置里为该 server 补上 Authorization 头**（Bearer + 在 Payload 后台生成的 key），新工具在下一轮对话生效；凭证只在宿主表单里填。
 
 ### 4.3 官方最佳实践清单（MCP 视角）
 
