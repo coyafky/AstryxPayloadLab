@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog'
 import { Button } from '@astryxdesign/core/Button'
 import { VStack } from '@astryxdesign/core/Layout'
+import { VideoFacade } from '@/components/Media/VideoFacade'
 
 export function Preview({
   url,
@@ -52,14 +53,14 @@ export function Preview({
           <VStack gap={3}>
             <DialogHeader title={title} onOpenChange={set} />
             {video ? (
-              <video
-                controls
-                playsInline
-                autoPlay
-                className="max-h-dvh w-full rounded-lg"
+              <VideoFacade
                 src={url}
                 poster={poster}
-                aria-label={title}
+                title={title}
+                label={label}
+                className="aspect-video max-h-dvh w-full rounded-lg"
+                videoClassName="max-h-dvh w-full rounded-lg bg-black"
+                testId="trust-video"
               />
             ) : pdf ? (
               <iframe className="h-96 w-full" title={title} src={url} />

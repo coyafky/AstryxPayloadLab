@@ -23,6 +23,12 @@ export type CatalogHighlight = {
   value: string
 }
 
+export type CatalogImage = {
+  src: string
+  srcSet?: string | null
+  preview?: string | null
+}
+
 export type CatalogProduct = {
   skus: import('@/domain/procurement/wheelSku').WheelSku[]
   id: number
@@ -31,9 +37,12 @@ export type CatalogProduct = {
   name: string
   description: string
   imageUrl: string | null
+  imageSrcSet?: string | null
   preview?: string | null
   photos?: string[]
+  photoSets?: CatalogImage[]
   alternate?: string | null
+  alternateSrcSet?: string | null
   imageAlt: string
   categorySlug: string | null
   categoryName: string | null

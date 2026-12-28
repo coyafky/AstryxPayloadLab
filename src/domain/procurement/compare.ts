@@ -11,7 +11,7 @@ export type CompareColumn = {
   priceMax: number | null
   moq: number | null
   leadTime: string
-  image: { src: string; alt: string } | null
+  image: { src: string; alt?: string | null; srcSet?: string | null } | null
   attributes: Array<{ key: string; label: string; value: string }>
 }
 

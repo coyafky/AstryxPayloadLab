@@ -22,6 +22,7 @@ import {
 } from '@/utilities/productSearch'
 
 import { searchCopy } from './searchCopy'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import { SearchIcon } from './SearchIcon'
 
 type SuggestionItem = SearchableItem<{
@@ -327,8 +328,10 @@ export function SearchExperience({ locale, items, initialQuery }: SearchExperien
                   <article className="flex h-full flex-col">
                     {item.imageUrl ? (
                       <div className="overflow-hidden rounded-t-[inherit] bg-neutral-100">
-                        <img
+                        <ResponsiveImage
                           src={item.imageUrl}
+                          srcSet={item.imageSrcSet}
+                          sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
                           alt={item.imageAlt || item.name}
                           className="h-44 w-full object-cover"
                           loading="lazy"

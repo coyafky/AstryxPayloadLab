@@ -1,44 +1,31 @@
 'use client'
 
+import React from 'react'
+
+import { VideoFacade } from '@/components/Media/VideoFacade'
 import { cn } from '@/utilities/ui'
-import React, { useEffect, useRef } from 'react'
 
 import type { Props as MediaProps } from '../types'
 
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {
-  const { onClick, resource, videoClassName } = props
-
-  const videoRef = useRef<HTMLVideoElement>(null)
-  // const [showFallback] = useState<boolean>()
-
-  useEffect(() => {
-    const { current: video } = videoRef
-    if (video) {
-      video.addEventListener('suspend', () => {
-        // setShowFallback(true);
-        // console.warn('Video was suspended, rendering fallback image.')
-      })
-    }
-  }, [])
+  const { onClick, resource, videoClassName, alt } = props
 
   if (resource && typeof resource === 'object') {
-    const { filename } = resource
-
+    const { filename, url } = resource
+    const src = url ? getMediaUrl(url) : getMediaUrl(`/media/${filename}`)
     return (
-      <video
-        autoPlay
-        className={cn(videoClassName)}
-        controls={false}
+      <VideoFacade
+        src={src}
+        title={alt}
+        className={cn('aspect-video w-full', videoClassName)}
+        videoClassName={cn('h-full w-full', videoClassName)}
         loop
         muted
-        onClick={onClick}
-        playsInline
-        ref={videoRef}
-      >
-        <source src={getMediaUrl(`/media/${filename}`)} />
-      </video>
+        controls={false}
+        testId="media-video"
+      />
     )
   }
 

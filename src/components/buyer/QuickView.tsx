@@ -9,6 +9,7 @@ import { catalogCopy } from '@/components/catalog/catalogCopy'
 import { AddToBasket } from '@/components/basket/Basket'
 import { skuLine, skuSummary, type WheelSku } from '@/domain/procurement/wheelSku'
 import { formatPriceRange } from '@/utilities/productFormat'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import { dirOf, type Locale } from '@/utilities/locales'
 import { useBuyerTools } from './Settings'
 import { remember } from './Recent'
@@ -70,8 +71,10 @@ export function QuickView({
             >
               <section>
                 {p.imageUrl && (
-                  <img
+                  <ResponsiveImage
                     src={p.imageUrl}
+                    srcSet={p.imageSrcSet}
+                    sizes="(max-width: 768px) 90vw, 480px"
                     alt={p.imageAlt}
                     className="aspect-square w-full rounded-xl object-cover"
                   />

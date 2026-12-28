@@ -24,6 +24,7 @@ export type RfqCopy = {
   errorEmail: string
   errorMessage: string
   errorServer: string
+  errorOffline: string
   successTitle: string
   successBody: string
   successAgain: string
@@ -39,7 +40,8 @@ export const rfqCopy: Record<Locale, RfqCopy> = {
     backToLab: '← Back to Astryx Lab',
     productContext: 'Product of interest',
     generalInquiry: 'General inquiry',
-    generalInquiryHint: 'No specific product selected — our team will help you find the right match.',
+    generalInquiryHint:
+      'No specific product selected — our team will help you find the right match.',
     name: 'Your name',
     company: 'Company',
     email: 'Business email',
@@ -56,6 +58,8 @@ export const rfqCopy: Record<Locale, RfqCopy> = {
     errorEmail: 'Please enter a valid email address.',
     errorMessage: 'Please describe your requirements (at least 10 characters).',
     errorServer: 'Something went wrong while submitting. Please try again.',
+    errorOffline:
+      'You are offline. Your draft is saved on this device — reconnect and submit again.',
     successTitle: 'Inquiry received',
     successBody: 'Thank you — our team will contact you shortly.',
     successAgain: 'Submit another inquiry',
@@ -85,6 +89,7 @@ export const rfqCopy: Record<Locale, RfqCopy> = {
     errorEmail: '请输入有效的邮箱地址。',
     errorMessage: '请描述你的需求（至少 10 个字符）。',
     errorServer: '提交失败，请稍后重试。',
+    errorOffline: '当前网络不可用。内容已保存为草稿，恢复网络后再提交。',
     successTitle: '询盘已收到',
     successBody: '感谢你的询盘，我们的团队会尽快联系你。',
     successAgain: '再提交一条询盘',
@@ -114,6 +119,7 @@ export const rfqCopy: Record<Locale, RfqCopy> = {
     errorEmail: 'กรุณากรอกอีเมลให้ถูกต้อง',
     errorMessage: 'กรุณาอธิบายความต้องการ (อย่างน้อย 10 ตัวอักษร)',
     errorServer: 'ส่งไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    errorOffline: 'ไม่มีการเชื่อมต่อ ข้อมูลถูกบันทึกร่างไว้แล้ว กรุณาลองใหม่เมื่อออนไลน์',
     successTitle: 'ได้รับคำขอแล้ว',
     successBody: 'ขอบคุณ ทีมงานจะติดต่อคุณโดยเร็วที่สุด',
     successAgain: 'ส่งคำขออีกครั้ง',
@@ -143,6 +149,7 @@ export const rfqCopy: Record<Locale, RfqCopy> = {
     errorEmail: 'يرجى إدخال بريد إلكتروني صحيح.',
     errorMessage: 'يرجى وصف متطلباتك (10 أحرف على الأقل).',
     errorServer: 'حدث خطأ أثناء الإرسال. يرجى المحاولة مرة أخرى.',
+    errorOffline: 'لا يوجد اتصال. تم حفظ المحتوى كمسودة، أعد المحاولة بعد عودة الاتصال.',
     successTitle: 'تم استلام طلبك',
     successBody: 'شكرًا لك — سيتواصل معك فريقنا قريبًا.',
     successAgain: 'إرسال طلب آخر',

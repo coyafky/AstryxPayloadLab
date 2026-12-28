@@ -15,6 +15,7 @@ export function Options({
   sku,
   rows,
   image,
+  imageSrcSet,
   spec,
   select,
   setQuantity,
@@ -25,6 +26,7 @@ export function Options({
   sku?: WheelSku
   rows: WheelSku[]
   image?: string
+  imageSrcSet?: string | null
   spec: string
   select: (code: string) => void
   setQuantity: (value: number) => void
@@ -71,7 +73,15 @@ export function Options({
                 <>
                   <section className="flex items-center gap-3 rounded-xl bg-neutral-100 p-3">
                     {image && (
-                      <img src={image} className="size-16 rounded-lg object-contain" alt="" />
+                      <img
+                        src={image}
+                        srcSet={imageSrcSet || undefined}
+                        sizes="64px"
+                        loading="lazy"
+                        decoding="async"
+                        className="size-16 rounded-lg object-contain"
+                        alt=""
+                      />
                     )}
                     <p className="text-sm">
                       <strong>{sku.code}</strong>

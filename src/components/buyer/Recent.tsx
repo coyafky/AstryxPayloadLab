@@ -4,11 +4,13 @@ import { Button } from '@astryxdesign/core/Button'
 import Link from 'next/link'
 import { browseCopy } from '@/components/catalog/browse'
 import { preference } from '@/components/journey/session'
-import { productImage } from '@/utilities/productFormat'
+import { productImageSet } from '@/utilities/responsiveImage'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import type { Product } from '@/payload-types'
 import type { Locale } from '@/utilities/locales'
 import { useBuyerTools } from './Settings'
 import { copy, recentIds } from './model'
+import { RetryState } from '@/components/feedback/RetryState'
 
 const key = 'meridian.recent.v1'
 function read() {
@@ -38,6 +40,8 @@ export function Recent({
   const enabled = settings.recent !== false
   const [products, set] = useState<Product[]>([])
   const [busy, pending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const count = settings.recentLimit || 4
   useEffect(() => {
     if (!enabled) return
@@ -56,6 +60,7 @@ export function Recent({
         return
       }
       pending(true)
+      setFailed(false)
       const controller = new AbortController()
       request = controller
       const query = new URLSearchParams({
@@ -67,13 +72,19 @@ export function Recent({
       for (const field of ['name', 'slug', 'model', 'image', 'gallery'])
         query.set('select[' + field + ']', 'true')
       fetch('/api/products?' + query, { signal: controller.signal })
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw new Error('recent_failed')
+          return r.json()
+        })
         .then(({ docs }: { docs: Product[] }) => {
           if (!controller.signal.aborted)
             set(docs.filter((d) => d.slug).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)))
         })
         .catch(() => {
-          if (!controller.signal.aborted) set([])
+          if (!controller.signal.aborted) {
+            set([])
+            setFailed(true)
+          }
         })
         .finally(() => {
           if (!controller.signal.aborted) pending(false)
@@ -91,10 +102,12 @@ export function Recent({
       window.removeEventListener('recent-change', sync)
       window.removeEventListener('journey-choice', init)
     }
-  }, [locale, count, current, enabled])
+  }, [locale, count, current, enabled, attempt])
   if (!enabled) return null
   if (drawerId && busy)
     return <progress aria-label={copy[locale].recent} className="w-full accent-neutral-900" />
+  if (failed)
+    return <RetryState locale={locale} compact onRetry={() => setAttempt((n) => n + 1)} />
   if (!products.length)
     return drawerId ? <p className="text-sm text-neutral-600">{browseCopy[locale][8]}</p> : null
   return (
@@ -121,7 +134,7 @@ export function Recent({
       </header>
       <section className={drawerId ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'}>
         {products.map((p) => {
-          const image = productImage(p)
+          const image = productImageSet(p, p.name)
           return (
             <Link
               key={p.id}
@@ -129,9 +142,11 @@ export function Recent({
               className="flex items-center gap-3 border-t border-neutral-200 pt-3"
             >
               {image && (
-                <img
+                <ResponsiveImage
                   src={image.src}
-                  alt={image.alt}
+                  srcSet={image.srcSet}
+                  sizes="64px"
+                  alt={image.alt || p.name}
                   loading="lazy"
                   className="size-16 rounded-lg object-cover"
                 />

@@ -5,6 +5,8 @@ import Link from 'next/link'
 import type { Product } from '@/payload-types'
 import type { Locale } from '@/utilities/locales'
 import { formatPrice } from '@/utilities/productFormat'
+import type { ImageSet } from '@/utilities/responsiveImage'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import type { HomeData } from '../homeData'
 import { ArrowRight, ClockIcon } from './icons'
 
@@ -17,7 +19,7 @@ export function HomeHero({
   locale: Locale
   copy: HomeData
   heroProduct: Product | undefined
-  heroImage: { src: string; alt: string } | null
+  heroImage: ImageSet | null
 }) {
   return (
     <>
@@ -65,10 +67,14 @@ export function HomeHero({
           <div className="relative min-w-0">
             <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
               {heroImage ? (
-                <img
+                <ResponsiveImage
                   src={heroImage.src}
+                  srcSet={heroImage.srcSet}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt={copy.hero.imageAlt}
                   className="aspect-[4/3] w-full object-cover"
+                  loading="eager"
+                  fetchPriority="high"
                   data-testid="home-hero-image"
                 />
               ) : (

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import type { Media, Product } from '@/payload-types'
 import type { Locale } from '@/utilities/locales'
 import { formatPrice } from '@/utilities/productFormat'
+import { mediaImageSet } from '@/utilities/responsiveImage'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import type { ProductCopy } from './productCopy'
 
 export function RelatedProducts({
@@ -29,8 +31,10 @@ export function RelatedProducts({
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((related) => {
-          const relatedImage =
-            related.image && typeof related.image === 'object' ? (related.image as Media) : null
+          const relatedImage = mediaImageSet(
+            related.image && typeof related.image === 'object' ? (related.image as Media) : null,
+            related.name,
+          )
           const relatedSlug = related.slug || encodeURIComponent(String(related.id))
           const hasRange =
             typeof related.priceMin === 'number' && typeof related.priceMax === 'number'
@@ -41,9 +45,11 @@ export function RelatedProducts({
               data-testid={`related-product-${related.model ?? related.id}`}
             >
               <div className="aspect-[4/3] w-full overflow-hidden bg-neutral-100">
-                {relatedImage?.url ? (
-                  <img
-                    src={relatedImage.url}
+                {relatedImage ? (
+                  <ResponsiveImage
+                    src={relatedImage.src}
+                    srcSet={relatedImage.srcSet}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     alt={relatedImage.alt || related.name}
                     className="h-full w-full object-cover"
                   />

@@ -90,16 +90,24 @@ export function Back({ locale }: { locale: Locale }) {
 }
 export function ProgressivePhoto({
   src,
+  srcSet,
+  sizes,
   preview,
   alt,
   className,
   testId,
+  loading,
+  fetchPriority,
 }: {
   src: string
+  srcSet?: string | null
+  sizes?: string
   preview?: string | null
   alt: string
   className: string
   testId?: string
+  loading?: 'lazy' | 'eager'
+  fetchPriority?: 'high' | 'low' | 'auto'
 }) {
   const [loaded, set] = useState('')
   const done = loaded === src
@@ -108,6 +116,7 @@ export function ProgressivePhoto({
       {preview && !done && (
         <img
           loading="lazy"
+          decoding="async"
           alt=""
           src={preview}
           className="absolute inset-0 h-full w-full scale-110 object-cover blur-md"
@@ -118,10 +127,14 @@ export function ProgressivePhoto({
           if (img?.complete && !done) set(src)
         }}
         src={src}
+        srcSet={srcSet || undefined}
+        sizes={srcSet ? sizes || '100vw' : undefined}
         alt={alt}
         draggable={false}
         data-testid={testId}
-        loading={testId ? 'eager' : 'lazy'}
+        loading={loading || (testId ? 'eager' : 'lazy')}
+        decoding="async"
+        fetchPriority={fetchPriority}
         onLoad={() => set(src)}
         onError={() => set(src)}
         className={

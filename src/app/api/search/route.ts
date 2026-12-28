@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 
 import { normalizeLocale } from '@/utilities/locales'
 import { scoreProduct, splitTerms, type SearchableProduct } from '@/utilities/productSearch'
+import { mediaImageSet } from '@/utilities/responsiveImage'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,6 +27,7 @@ export async function GET(request: Request) {
 
     const products: SearchableProduct[] = docs.map((product) => {
       const image = product.image && typeof product.image === 'object' ? product.image : null
+      const imageSet = mediaImageSet(image, product.name)
       return {
         id: product.id,
         slug: product.slug ?? '',
@@ -34,8 +36,9 @@ export async function GET(request: Request) {
         description: product.description ?? '',
         keywords: splitTerms(product.keywords),
         applications: splitTerms(product.applications),
-        imageUrl: image?.url ?? null,
-        imageAlt: image?.alt ?? product.name,
+        imageUrl: imageSet?.src ?? null,
+        imageSrcSet: imageSet?.srcSet ?? null,
+        imageAlt: imageSet?.alt ?? product.name,
       }
     })
 

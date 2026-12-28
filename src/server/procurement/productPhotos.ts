@@ -1,4 +1,6 @@
 import type { Product } from '@/payload-types'
+import { mediaImageSet } from '@/utilities/responsiveImage'
+
 export function productPhotos(product: Pick<Product, 'name' | 'image' | 'gallery'>) {
   const seen = new Set<string>()
   return [product.image, ...(product.gallery ?? [])].flatMap((media) => {
@@ -11,12 +13,7 @@ export function productPhotos(product: Pick<Product, 'name' | 'image' | 'gallery
     )
       return []
     seen.add(media.url)
-    return [
-      {
-        src: media.url,
-        alt: media.alt || product.name,
-        preview: media.sizes?.thumbnail?.url ?? null,
-      },
-    ]
+    const image = mediaImageSet(media, product.name)
+    return image ? [image] : []
   })
 }

@@ -4,7 +4,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import type { Locale } from '@/utilities/locales'
-import { productImage } from '@/utilities/productFormat'
+import { productImageSet } from '@/utilities/responsiveImage'
 
 /**
  * Loads the Payload-backed content used by the B2B home lab. Categories and
@@ -37,7 +37,7 @@ export async function loadHomeLab(locale: Locale) {
   const featuredProducts = orderedProducts.slice(0, 6)
   const heroProduct =
     orderedProducts.find((product) => product.model === 'FW-19') ?? orderedProducts[0]
-  const heroImage = heroProduct ? productImage(heroProduct) : null
+  const heroImage = heroProduct ? productImageSet(heroProduct, heroProduct.name) : null
 
   return { categories, featuredProducts, heroProduct, heroImage }
 }

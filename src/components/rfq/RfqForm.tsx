@@ -36,7 +36,7 @@ type SubmitState =
 
 export function RfqForm(props: RfqFormProps) {
   const id = [
-    'meridian.rfq.draft.v1',
+    'meridian.rfq.draft.v2',
     props.locale,
     props.items ? 'basket' : (props.product?.id ?? 'general'),
     props.product?.sku?.code ?? '',
@@ -188,6 +188,10 @@ function DraftForm({
       setState({ kind: 'error', message: invalidQuantity })
       return
     }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setState({ kind: 'error', message: copy.errorOffline })
+      return
+    }
     onBusy?.(true)
     setSubmitting(true)
     setState({ kind: 'idle' })
@@ -230,7 +234,13 @@ function DraftForm({
       setState({ kind: 'success', reference: result.reference })
       onSubmitted?.(result.reference)
     } catch {
-      setState({ kind: 'error', message: copy.errorServer })
+      setState({
+        kind: 'error',
+        message:
+          typeof navigator !== 'undefined' && !navigator.onLine
+            ? copy.errorOffline
+            : copy.errorServer,
+      })
     } finally {
       setSubmitting(false)
       onBusy?.(false)

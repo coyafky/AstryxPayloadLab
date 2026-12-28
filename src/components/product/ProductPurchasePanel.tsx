@@ -30,6 +30,7 @@ export type {
 
 type ProductPurchasePanelProps = {
   image?: string
+  imageSrcSet?: string | null
   specsText: string
   skus: WheelSku[]
   sku?: WheelSku
@@ -49,6 +50,7 @@ type ProductPurchasePanelProps = {
 
 export function ProductPurchasePanel({
   image,
+  imageSrcSet,
   sku: confirmed,
   specsText,
   skus,
@@ -222,6 +224,7 @@ export function ProductPurchasePanel({
       <section className="max-w-48">{amount}</section>
       <Options
         image={image}
+        imageSrcSet={imageSrcSet}
         spec={specsText}
         href={rfqHref}
         item={item}

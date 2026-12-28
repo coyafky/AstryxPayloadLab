@@ -6,7 +6,8 @@ import { getPayload } from 'payload'
 import type { CompareColumn } from '@/domain/procurement/compare'
 import { buildAttributeRows, type ProductCategoryLike } from '@/utilities/productAttributes'
 import type { Locale } from '@/utilities/locales'
-import { parseAttributeValues, productImage } from '@/utilities/productFormat'
+import { parseAttributeValues } from '@/utilities/productFormat'
+import { productImageSet } from '@/utilities/responsiveImage'
 
 /**
  * Loads the requested products in the same order as `ids` and projects only
@@ -40,7 +41,7 @@ export async function loadCompareColumns(ids: number[], locale: Locale): Promise
         priceMax: product.priceMax ?? null,
         moq: product.moq ?? null,
         leadTime: product.leadTime ?? '',
-        image: productImage(product),
+        image: productImageSet(product, product.name),
         attributes: buildAttributeRows(
           categoryDoc,
           parseAttributeValues(product.attributeValues),

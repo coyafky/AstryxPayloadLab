@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import type { WheelStudioBlock } from '@/payload-types'
+import { VideoFacade } from '@/components/Media/VideoFacade'
 
 export function StudioGallery({ b, t }: { b: WheelStudioBlock; t: string[] }) {
   const items = [
@@ -46,14 +47,14 @@ export function StudioGallery({ b, t }: { b: WheelStudioBlock; t: string[] }) {
     scale(1)
   }
   const media = current.video ? (
-    <video
+    <VideoFacade
       key={current.src}
-      className="h-full w-full bg-black object-contain"
-      aria-label={current.title}
       src={current.src}
-      controls
-      playsInline
-      preload="metadata"
+      title={current.title}
+      label={current.title}
+      className="h-full w-full"
+      videoClassName="h-full w-full bg-black object-contain"
+      testId="studio-video"
     />
   ) : (
     <figure

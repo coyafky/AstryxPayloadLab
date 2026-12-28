@@ -8,7 +8,7 @@ export function SwipeGallery({
   locale,
   onSwipe,
 }: {
-  photos: string[]
+  photos: Array<{ src: string; srcSet?: string | null }>
   alt: string
   locale: Locale
   onSwipe: () => void
@@ -26,12 +26,15 @@ export function SwipeGallery({
           setSlide(Math.round(Math.abs(el.scrollLeft) / el.clientWidth))
         }}
       >
-        {photos.map((src) => (
-          <picture key={src} className="block h-full w-full shrink-0 snap-center">
+        {photos.map((photo) => (
+          <picture key={photo.src} className="block h-full w-full shrink-0 snap-center">
             <img
               draggable={false}
-              src={src}
+              src={photo.src}
+              srcSet={photo.srcSet || undefined}
+              sizes={photo.srcSet ? '(max-width: 767px) 100vw, 33vw' : undefined}
               loading="lazy"
+              decoding="async"
               alt={alt}
               className="h-full w-full object-cover"
             />

@@ -104,7 +104,10 @@ export default async function ProductDetailPage({ params, searchParams }: Args) 
           </Link>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div
+          className="grid gap-8 lg:grid-cols-12 lg:gap-10"
+          data-testid="product-detail-grid"
+        >
           <div className="lg:col-span-5">
             <ProductGallery
               skuCode={sku?.code}
@@ -167,6 +170,7 @@ export default async function ProductDetailPage({ params, searchParams }: Args) 
                 ) : (
                   <ProductPurchasePanel
                     image={gallery[0]?.src}
+                    imageSrcSet={gallery[0]?.srcSet}
                     specsText={specsText}
                     skus={skus}
                     sku={sku}

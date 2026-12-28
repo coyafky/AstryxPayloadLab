@@ -7,6 +7,7 @@ import { searchCopy } from '@/components/search/searchCopy'
 import { normalizeLocale } from '@/utilities/locales'
 import { buildPageMetadata } from '@/utilities/pageMeta'
 import { splitTerms, type SearchableProduct } from '@/utilities/productSearch'
+import { mediaImageSet } from '@/utilities/responsiveImage'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,6 +46,7 @@ export default async function SearchPage({ params, searchParams }: Args) {
 
   const items: SearchableProduct[] = docs.map((product) => {
     const image = product.image && typeof product.image === 'object' ? product.image : null
+    const imageSet = mediaImageSet(image, product.name)
     return {
       id: product.id,
       slug: product.slug ?? '',
@@ -53,8 +55,9 @@ export default async function SearchPage({ params, searchParams }: Args) {
       description: product.description ?? '',
       keywords: splitTerms(product.keywords),
       applications: splitTerms(product.applications),
-      imageUrl: image?.url ?? null,
-      imageAlt: image?.alt ?? product.name,
+      imageUrl: imageSet?.src ?? null,
+      imageSrcSet: imageSet?.srcSet ?? null,
+      imageAlt: imageSet?.alt ?? product.name,
     }
   })
 

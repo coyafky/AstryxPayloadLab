@@ -7,6 +7,7 @@ export type SearchableProduct = {
   keywords: string[]
   applications: string[]
   imageUrl: string | null
+  imageSrcSet?: string | null
   imageAlt: string
 }
 

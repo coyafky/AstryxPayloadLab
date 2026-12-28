@@ -64,6 +64,9 @@ src/
 │  │  ├─ CompareTable.tsx          # 对比表展示
 │  │  ├─ resultsStorage.ts         # sessionStorage 结果恢复与 schema
 │  │  └─ BrowseControls.tsx / browse.ts / catalogCopy.ts
+│  ├─ network/                     # 在线/离线监听与四语提示条
+│  ├─ feedback/                    # 反馈词、RetryState、RouteError、ProgressivePhoto
+│  ├─ Media/                       # ImageMedia、ResponsiveImage、VideoFacade、VideoMedia
 │  ├─ product/                     # PDP 展示片段
 │  │  ├─ ProductGallery.tsx / ProductPurchasePanel.tsx / SkuMatrix.tsx
 │  │  ├─ SupplierCard.tsx / ProductOverview.tsx / KeyAttributes.tsx
@@ -76,7 +79,7 @@ src/
 │  │  └─ copy.ts
 │  ├─ basket/                      # 询价篮（Basket 原子组件 + BasketView 页面）
 │  ├─ home/lab/                    # home-lab 展示分区
-│  ├─ mobile/ · buyer/ · search/ · nav/ · footer/ · floating/ · feedback/ · journey/ · admin/
+│  ├─ mobile/（含 KeyboardGuard / InstallPrompt） · buyer/ · search/ · nav/ · footer/ · floating/ · journey/ · admin/
 ├─ app/                            # 路由与 API 入口
 │  ├─ (frontend)/[locale]/products/page.tsx       → loadCatalog + ProductCatalog
 │  ├─ (frontend)/[locale]/products/[slug]/page.tsx → loadProductDetail + 产品展示片段
@@ -84,9 +87,12 @@ src/
 │  ├─ (frontend)/[locale]/rfq/page.tsx            → loadRfqProduct + RfqForm
 │  ├─ (frontend)/[locale]/rfq/basket/page.tsx     → BasketView
 │  ├─ (frontend)/[locale]/home-lab/page.tsx       → loadHomeLab + home/lab 分区
+│  ├─ (frontend)/[locale]/*/error.tsx              → RouteError → RetryState（模块级重试）
+│  ├─ manifest.ts                                  → /manifest.webmanifest
 │  └─ api/rfq/* · api/catalog-download/*          → 校验、复核、导出、邮件
 ├─ collections/ · globals/ · blocks/ · heros/     # Payload 内容建模与渲染
-└─ utilities/                                      # 无框架依赖的格式化、SEO、媒体工具
+├─ utilities/                                      # 无框架依赖的格式化、SEO、媒体工具、responsiveImage
+└─ public/icons/                                  # PWA 图标（manifest 在 src/app/manifest.ts）
 ```
 
 ## 3. 三个典型数据流
@@ -118,7 +124,15 @@ src/
 4. **检查边界**：运行 `npx vitest run tests/int/procurement-boundaries.int.spec.ts`，确保新文件没有反向依赖。
 5. **验证**：`node_modules/.bin/tsc --noEmit --pretty false`、相关单测、`npm run build`。
 
-## 5. 有意保留的边界
+## 5. 移动端细节模块
+
+- **网络与草稿**：`components/network/NetworkStatus` 只在浏览器监听在线状态；`components/rfq/draftStorage` 隔离 localStorage/sessionStorage，页面组件不直接操作存储。
+- **失败重试**：`components/feedback/RouteError` + 各路由 `error.tsx` 提供路由级重试；`RetryState` 也用于客户端模块（如近期浏览）。
+- **媒体**：`utilities/responsiveImage` 只做纯函数投影；`components/Media/ResponsiveImage` 与 `ProgressivePhoto` 负责渲染；`VideoFacade` 在点击前不挂载 `<video>`。
+- **设备适配**：`components/mobile/KeyboardGuard` 只写入 CSS 变量 `--kb-inset`，布局规则集中在 `globals.css`；`InstallPrompt` 仅在浏览器触发安装事件时出现。
+- **系统偏好**：减少动态效果由 JS（页面过渡/平滑滚动）和全局 CSS 双保险处理，避免各组件重复判断。
+
+## 6. 有意保留的边界
 
 - `page-meta` 是给代码路由用的混合 SEO 方案；原生 Pages 继续使用官方 `plugin-seo` 字段。
 - Payload 的 `blocks`、`heros`、Admin 自定义视图按官方模式直接读取上下文；不强行套入 domain/server 分层。

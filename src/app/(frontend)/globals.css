@@ -260,3 +260,36 @@ html[data-theme='light'] {
   [data-testid="compare-table"] th:first-child {position:sticky;inset-inline-start:0;min-width:6rem;width:6rem;z-index:1;background:var(--color-neutral-100);overflow-wrap:anywhere}
   [data-testid="compare-table"] thead th:first-child {z-index:3}
 }
+
+/* Mobile performance and detail polish */
+[data-testid="mobile-dock"] { bottom: var(--kb-inset, 0px) }
+[data-testid="sticky-inquiry"] { bottom: var(--kb-inset, 0px) }
+[data-testid="visit-choice"] { bottom: calc(5rem + env(safe-area-inset-bottom) + var(--kb-inset, 0px)) }
+.install-prompt { bottom: calc(5.5rem + env(safe-area-inset-bottom) + var(--kb-inset, 0px)) }
+html[data-keyboard-open] .install-prompt { display: none }
+
+@media (orientation: landscape) and (max-width: 64rem) and (max-height: 34rem) {
+  [data-testid="product-detail-grid"] {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+  [data-testid="product-detail-grid"] > * { min-width: 0 }
+  [data-testid="gallery-main-image"] { aspect-ratio: 4 / 3 }
+  [data-testid="compare-table-wrap"] { max-height: calc(100dvh - 8rem) }
+  [data-testid="compare-page"] header { margin-bottom: 1rem }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  a, button, summary, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+  a:active, button:not(:disabled):active, summary:active, [role="button"]:active { opacity: .78 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

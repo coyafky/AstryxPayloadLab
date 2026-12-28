@@ -951,7 +951,7 @@ NODE_ENV=production node --env-file=.env --import tsx scripts/wheel-studio/seed.
 | 多款采购 | 从选型矩阵批量加入，打开[询价篮](/zh/rfq/basket)，拖动手柄或用上下移动按钮排序。删除一行后可撤销并恢复原位置 |
 | 询盘表单 | 填写错误邮箱查看提示，刷新后检查草稿，再手动清除。单品按产品和 SKU 区分，整篮单独保存，均按语言隔离 |
 
-询价篮沿用 localStorage，表单草稿使用当前标签页的 sessionStorage，包含已填写的联系方式。共用设备时请主动清除草稿。成功提交后会清除相应草稿。浏览和暂存不会创建 Payload 询盘。页面过渡及图片动效遵循系统的减少动态效果偏好。
+询价篮沿用 localStorage，表单草稿优先保存在当前设备的 localStorage（不可用时回退 sessionStorage），包含已填写的联系方式；刷新、关闭标签页或断网后再次打开可恢复，成功提交后清除。共用设备时请主动清除草稿。浏览和暂存不会创建 Payload 询盘。页面过渡及图片动效遵循系统的减少动态效果偏好。
 
 ### 20.7 手机端采购体验 · M01–M12
 
@@ -971,6 +971,25 @@ NODE_ENV=production node --env-file=.env --import tsx scripts/wheel-studio/seed.
 
 卡片采用产品级主图，不能据此判断具体配色。对外使用前要确认图文和产品供应信息。操作面板见 [移动组件](src/components/mobile/)，手势方向、起订量及规格联动测试见 [移动端测试](tests/int/mobile.int.spec.ts)。
 
+### 20.7.1 移动端性能与细节体验
+
+| 能力 | 实现入口 | 行为 |
+| --- | --- | --- |
+| 弱网提示 | [NetworkStatus](src/components/network/NetworkStatus.tsx) | 监听 `online/offline`，断网时在页面顶部提示，恢复后短暂提示并自动消失；页面浏览不被阻塞 |
+| 离线草稿 | [draftStorage](src/components/rfq/draftStorage.ts) · [RfqForm](src/components/rfq/RfqForm.tsx) | 询价草稿优先写入 localStorage，失败回退 sessionStorage；按语言、产品、SKU、整篮隔离；断网提交会保留内容并提示联网后再提交 |
+| 加载失败重试 | [RetryState](src/components/feedback/RetryState.tsx) · [RouteError](src/components/feedback/RouteError.tsx) · `error.tsx` | 产品列表、详情、对比、搜索、RFQ 路由都有局部错误边界，可只重新加载失败模块；近期浏览请求失败也可在模块内重试 |
+| 图片按需加载 | [ResponsiveImage](src/components/Media/ResponsiveImage.tsx) · [ProgressivePhoto](src/components/feedback/Actions.tsx) | 商品目录/详情/相关产品/对比/搜索/首页图片默认 `loading="lazy"`、`decoding="async"`；首屏主图与产品主图使用 eager + 高优先级 |
+| 响应式图片 | [responsiveImage](src/utilities/responsiveImage.ts) · [productPhotos](src/server/procurement/productPhotos.ts) | 使用 Payload Media 已生成的 300–1920 尺寸构建 `srcset`/`sizes`，自动排除方形裁剪与 OG 变体；商品目录投影携带主图与图库多尺寸地址 |
+| 视频门面 | [VideoFacade](src/components/Media/VideoFacade.tsx) | 先展示封面与播放按钮，点击后才挂载 `<video>` 并加载媒体；信任中心、轮毂展示台、媒体区块共用 |
+| 位置恢复 | [ProductCatalog](src/components/catalog/ProductCatalog.tsx) · [resultsStorage](src/components/catalog/resultsStorage.ts) | 产品列表往返详情时保存筛选状态与滚动位置并在返回时恢复 |
+| 横竖屏适配 | [globals.css](src/app/(frontend)/globals.css) | 手机横屏下详情页改为图库+购买面板双栏，规格/对比表使用更合适的可视高度，对比表保持横向滚动 |
+| 虚拟键盘避让 | [KeyboardGuard](src/components/mobile/KeyboardGuard.tsx) · [globals.css](src/app/(frontend)/globals.css) | 监听 `visualViewport` 写入 `--kb-inset`，底部 Dock、安装提示与表单按钮上移；输入框聚焦时自动滚入可视区域（双指缩放手势不触发） |
+| 触摸反馈 | [globals.css](src/app/(frontend)/globals.css) | 粗指针设备统一去除点击高亮闪烁并在按压时给出即时透明度反馈，保留 `aria-pressed` 选中态 |
+| 减少动态效果 | [template.tsx](src/app/(frontend)/[locale]/template.tsx) · [globals.css](src/app/(frontend)/globals.css) | 页面淡入与平滑滚动按系统偏好跳过；全局在 `prefers-reduced-motion: reduce` 下缩短动画与过渡 |
+| 添加到主屏幕 | [manifest.ts](src/app/manifest.ts) · [InstallPrompt](src/components/mobile/InstallPrompt.tsx) · `public/icons/` | 提供 manifest、192/512/maskable 图标、apple-touch-icon、主题色与独立显示；支持的浏览器弹出可关闭的安装入口，iOS 按系统分享菜单添加 |
+
+本批不做整站离线缓存和离线自动提交：断网时保留草稿，恢复网络后由用户确认再次提交，避免重复创建询盘或使用过期的价格/库存。单测见 [mobile-details.int.spec.ts](tests/int/mobile-details.int.spec.ts)。
+
 ### 20.8 模块边界与数据流
 
 以产品选型为例，Payload 存储产品、可供货组合、MOQ 和媒体。Next.js 在服务端读取这些数据，再把目录需要的字段传到浏览器。手机选型面板和桌面矩阵读取同一批 SKU。提交或导出 PDF 时，服务端重新查询产品，检查 SKU 是否仍可供货、数量是否符合要求。
@@ -980,7 +999,7 @@ NODE_ENV=production node --env-file=.env --import tsx scripts/wheel-studio/seed.
 | Payload 后台 | [Products](src/collections/Products.ts)、[Pages](src/collections/Pages)、[Payload 配置](src/payload.config.ts) | 内容字段、可供货选项、编辑权限和页面区块 |
 | Next.js 服务端 | [目录查询](src/server/procurement/loadCatalog.ts)、[目录数据转换](src/server/procurement/projectCatalog.ts)、[详情加载](src/server/procurement/loadProductDetail.ts)、[对比加载](src/server/procurement/loadCompare.ts)、[产品图片](src/server/procurement/productPhotos.ts) | 改查询范围、选择可公开的图片和目录字段；页面路由不直接调用 Payload |
 | 共享业务规则 | [目录查询/分面](src/domain/procurement/catalogQuery.ts)、[对比行](src/domain/procurement/compare.ts)、[SKU 矩阵](src/domain/procurement/skuMatrix.ts)、[选型联动](src/domain/procurement/selection.ts)、[SKU 匹配](src/domain/procurement/wheelSku.ts)、[询价行校验](src/domain/procurement/basket.ts) | 改数量预设、筛选/排序、规格联动顺序、合并条件。这一层不依赖 React 或数据库连接 |
-| 交互前端 | [目录组件](src/components/catalog)、[PDP 展示片段](src/components/product)、[RFQ 表单](src/components/rfq)、[询价篮](src/components/basket)、[手机组件](src/components/mobile) | 改按钮、滑动手势、弹层布局和本地反馈；页面路由只做参数解析与组合 |
+| 交互前端 | [目录组件](src/components/catalog)、[PDP 展示片段](src/components/product)、[RFQ 表单](src/components/rfq)、[询价篮](src/components/basket)、[手机组件](src/components/mobile)、[网络状态](src/components/network)、[媒体门面与响应式图](src/components/Media) | 改按钮、滑动手势、弹层布局、离线提示、图片/视频按需加载和本地反馈；页面路由只做参数解析与组合 |
 | 提交与导出 | [询盘接口](src/app/api/rfq/route.ts)、[PDF 接口](src/app/api/rfq/pdf/route.ts)、[共同复核](src/server/procurement/resolveItems.ts) | 改服务端校验或提交行为。浏览器传来的规格摘要不能作为报价依据 |
 
 **12 个手机实验的维护入口**

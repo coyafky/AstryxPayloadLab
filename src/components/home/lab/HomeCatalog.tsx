@@ -4,7 +4,9 @@ import Link from 'next/link'
 import type { Product, ProductCategory } from '@/payload-types'
 import { buildAttributeRows, type ProductCategoryLike } from '@/utilities/productAttributes'
 import type { Locale } from '@/utilities/locales'
-import { formatPriceRange, parseAttributeValues, productImage } from '@/utilities/productFormat'
+import { formatPriceRange, parseAttributeValues } from '@/utilities/productFormat'
+import { productImageSet } from '@/utilities/responsiveImage'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 import type { HomeData } from '../homeData'
 import { ArrowRight } from './icons'
 
@@ -123,7 +125,7 @@ export function HomeFeatured({
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {featuredProducts.map((product) => {
-            const image = productImage(product)
+            const image = productImageSet(product, product.name)
             const categoryDoc = categoryDocOf(product)
             const highlightRows = buildAttributeRows(
               categoryDoc,
@@ -139,8 +141,10 @@ export function HomeFeatured({
               >
                 <Link href={`/${locale}/products/${product.slug}`} className="block">
                   {image ? (
-                    <img
+                    <ResponsiveImage
                       src={image.src}
+                      srcSet={image.srcSet}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       alt={image.alt || product.name}
                       className="aspect-[4/3] w-full object-cover"
                       loading="lazy"

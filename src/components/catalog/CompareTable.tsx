@@ -1,5 +1,6 @@
 import { Badge } from '@astryxdesign/core/Badge'
 import Link from 'next/link'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
 
 import type { CompareColumn, CompareRow } from '@/domain/procurement/compare'
 import type { Locale } from '@/utilities/locales'
@@ -33,8 +34,10 @@ export function CompareTable({ locale, copy, columns, rows }: CompareTableProps)
                 className="border-b border-neutral-200 p-3 text-start align-top font-normal"
               >
                 {column.image ? (
-                  <img
+                  <ResponsiveImage
                     src={column.image.src}
+                    srcSet={column.image.srcSet}
+                    sizes="80px"
                     alt={column.image.alt || column.name}
                     className="h-20 w-20 rounded-xl border border-neutral-200 object-cover"
                   />

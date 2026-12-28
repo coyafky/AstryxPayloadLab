@@ -11,6 +11,8 @@ import { Recent } from '@/components/buyer/Recent'
 import { dirOf, type Locale } from '@/utilities/locales'
 import { browseCopy, highlightParts } from './browse'
 import { catalogCopy } from './catalogCopy'
+import { ResponsiveImage } from '@/components/Media/ResponsiveImage'
+import type { CatalogImage } from '@/domain/procurement/catalog'
 import type { CatalogProduct } from '@/domain/procurement/catalog'
 
 export function Highlight({ value, tokens }: { value: string; tokens: string[] }) {
@@ -186,7 +188,16 @@ export function ProductPhoto({
   summary: string
 }) {
   const phone = useMobile()
-  const photos = [...new Set([p.imageUrl, ...(p.photos ?? [])].filter((x): x is string => !!x))]
+  const images: CatalogImage[] = (
+    p.photoSets?.length
+      ? p.photoSets
+      : [
+          ...(p.imageUrl
+            ? [{ src: p.imageUrl, srcSet: p.imageSrcSet ?? null, preview: p.preview ?? null }]
+            : []),
+          ...(p.photos ?? []).map((src) => ({ src, srcSet: null })),
+        ]
+  ).filter((image) => !!image.src)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const start = useRef<[number, number] | null>(null),
     held = useRef(false)
@@ -242,21 +253,25 @@ export function ProductPhoto({
         }
       }}
     >
-      {phone && photos.length > 1 ? (
-        <SwipeGallery photos={photos} onSwipe={cancel} locale={locale} alt={p.imageAlt || p.name} />
+      {phone && images.length > 1 ? (
+        <SwipeGallery photos={images} onSwipe={cancel} locale={locale} alt={p.imageAlt || p.name} />
       ) : (
         p.imageUrl && (
           <ProgressivePhoto
             preview={p.preview}
             alt={p.imageAlt || p.name}
             src={p.imageUrl}
+            srcSet={p.imageSrcSet}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="h-full w-full object-cover"
           />
         )
       )}
       {hover && p.alternate && (
-        <img
+        <ResponsiveImage
           src={p.alternate}
+          srcSet={p.alternateSrcSet}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           data-testid="second-image"
           alt=""
           draggable={false}

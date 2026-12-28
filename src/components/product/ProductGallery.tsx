@@ -15,7 +15,8 @@ import { productCopy } from './productCopy'
 type GalleryImage = {
   preview?: string | null
   src: string
-  alt: string
+  srcSet?: string | null
+  alt?: string
 }
 
 type ProductGalleryProps = {
@@ -139,6 +140,7 @@ export function ProductGallery({ skuCode, locale, productName, images }: Product
     () =>
       images.map((image, index) => ({
         src: image.src,
+        srcSet: image.srcSet ?? null,
         preview: image.preview,
         alt: copy.gallery.imageAlt(productName, index),
       })),
@@ -240,6 +242,10 @@ export function ProductGallery({ skuCode, locale, productName, images }: Product
                     >
                       <img
                         src={image.src}
+                        srcSet={image.srcSet || undefined}
+                        sizes="96px"
+                        loading="lazy"
+                        decoding="async"
                         alt=""
                         aria-hidden="true"
                         className="h-16 w-16 object-cover md:h-[72px] md:w-[72px]"
@@ -260,8 +266,12 @@ export function ProductGallery({ skuCode, locale, productName, images }: Product
                   <ProgressivePhoto
                     preview={mainImage.preview}
                     src={mainImage.src}
+                    srcSet={mainImage.srcSet}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
                     alt={mainImage.alt}
                     testId="gallery-main-image"
+                    loading="eager"
+                    fetchPriority="high"
                     className="aspect-square w-full object-cover md:aspect-[4/3]"
                   />
                 </button>
