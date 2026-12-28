@@ -213,6 +213,7 @@ npx astryx doctor --built .
 
 | 文档 | 适合谁 / 内容 |
 | --- | --- |
+| [真实项目落地 Prompt](docs/apply-template-prompt.md) | 想把本样板的核心思想用到真实项目的团队：可直接复制给 AI 编码助手的执行提示词 |
 | [模块化架构说明](docs/modular-architecture.md) | 开发者：分层规则、目录职责、依赖方向、新增模块检查单 |
 | [实验手册（详细版）](docs/handbook.md) | 想深入理解每一步实验、排错、验收与运营视角的读者（保留历史细节） |
 | [Payload 原生最佳实践](docs/payload-native-best-practices.md) | Payload 页面/Blocks/SEO/多语言/MCP 的官方写法调研与项目对照 |
